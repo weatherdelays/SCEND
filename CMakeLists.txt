@@ -1,0 +1,19 @@
+cmake_minimum_required(VERSION 3.10.0)
+project(engine)
+
+set(CMAKE_CXX_STANDARD 17)
+
+find_package(OpenGL REQUIRED)
+
+add_subdirectory(external/glfw)
+
+add_executable(engine
+    src/main.cpp
+    external/glad/src/glad.c
+)
+
+target_include_directories(engine PRIVATE
+    external/glad/include
+)
+
+target_link_libraries(engine PRIVATE OpenGL::GL glfw)
