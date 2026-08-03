@@ -9,6 +9,10 @@ add_subdirectory(external/glfw)
 
 add_executable(engine
     src/main.cpp
+
+    src/engine/shader.cpp
+    src/engine/buffers.cpp
+
     external/glad/src/glad.c
 )
 
