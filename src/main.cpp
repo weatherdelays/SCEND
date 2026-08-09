@@ -8,9 +8,16 @@ int H = 1080;
 std::vector<float> vertices =
 {
     // position             // color
-    0.0f,  0.5f, 0.0f,      1.0f, 0.0f, 0.0f, 1.0f,      // top
-   -0.5f, -0.5f, 0.0f,      0.0f, 1.0f, 0.0f, 1.0f,      // left
-    0.5f, -0.5f, 0.0f,      0.0f, 0.0f, 1.0f, 1.0f,      // right
+    0.5f,  0.5f, 0.0f,      1.0f, 0.0f, 0.0f, 1.0f,      // top right
+   -0.5f,  0.5f, 0.0f,      0.0f, 1.0f, 0.0f, 1.0f,      // top left
+   -0.5f, -0.5f, 0.0f,      0.0f, 0.0f, 1.0f, 1.0f,      // bottom left
+    0.5f, -0.5f, 0.0f,      0.0f, 0.0f, 1.0f, 1.0f,      // bottom right
+};
+
+std::vector<unsigned int> indices
+{
+    0, 1, 2,
+    0, 2, 3,
 };
 
 int main()
@@ -36,9 +43,11 @@ int main()
 
     VAO vao;
     VBO vbo;
+    EBO ebo;
 
     vao.init();
     vbo.init(vertices, vertices.size() * sizeof(float));
+    ebo.init(indices, indices.size() * sizeof(unsigned int));
 
     vao.setAttrib(0, 3, 7 * sizeof(float), (void*)0);
     vao.setAttrib(1, 4, 7 * sizeof(float), (void*)(3 * sizeof(float)));
@@ -51,7 +60,7 @@ int main()
         defaultShader.use();
         vao.bind();
 
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
         glfwSwapBuffers(window);
         glfwPollEvents();
