@@ -10,14 +10,16 @@ add_subdirectory(external/glfw)
 add_executable(engine
     src/main.cpp
 
-    src/engine/shader.cpp
     src/engine/buffers.cpp
+    src/engine/shader.cpp
+    src/engine/texture.cpp
 
     external/glad/src/glad.c
 )
 
 target_include_directories(engine PRIVATE
     external/glad/include
+    external/stb
 )
 
 target_link_libraries(engine PRIVATE OpenGL::GL glfw)

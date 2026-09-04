@@ -12,4 +12,6 @@ public:
 
     void link();
     void use();
+
+    void setInt(const char* uniform, int value);
 };

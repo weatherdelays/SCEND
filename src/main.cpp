@@ -1,5 +1,6 @@
-#include "engine/shader.hpp"
 #include "engine/buffers.hpp"
+#include "engine/shader.hpp"
+#include "engine/texture.hpp"
 
 // screen size
 int W = 1080;
@@ -7,11 +8,11 @@ int H = 1080;
 
 std::vector<float> vertices =
 {
-    // position             // color
-    0.5f,  0.5f, 0.0f,      1.0f, 0.0f, 0.0f, 1.0f,      // top right
-   -0.5f,  0.5f, 0.0f,      0.0f, 1.0f, 0.0f, 1.0f,      // top left
-   -0.5f, -0.5f, 0.0f,      0.0f, 0.0f, 1.0f, 1.0f,      // bottom left
-    0.5f, -0.5f, 0.0f,      0.0f, 0.0f, 1.0f, 1.0f,      // bottom right
+    // position             // color                     // tex coords
+    0.5f,  0.5f, 0.0f,      1.0f, 0.0f, 0.0f, 1.0f,      1.0f, 1.0f,      // top right
+   -0.5f,  0.5f, 0.0f,      0.0f, 1.0f, 0.0f, 1.0f,      0.0f, 1.0f,      // top left
+   -0.5f, -0.5f, 0.0f,      0.0f, 0.0f, 1.0f, 1.0f,      0.0f, 0.0f,      // bottom left
+    0.5f, -0.5f, 0.0f,      0.0f, 0.0f, 1.0f, 1.0f,      1.0f, 0.0f,      // bottom right
 };
 
 std::vector<unsigned int> indices
@@ -49,8 +50,13 @@ int main()
     vbo.init(vertices, vertices.size() * sizeof(float));
     ebo.init(indices, indices.size() * sizeof(unsigned int));
 
-    vao.setAttrib(0, 3, 7 * sizeof(float), (void*)0);
-    vao.setAttrib(1, 4, 7 * sizeof(float), (void*)(3 * sizeof(float)));
+    vao.setAttrib(0, 3, 9 * sizeof(float), (void*)0);
+    vao.setAttrib(1, 4, 9 * sizeof(float), (void*)(3 * sizeof(float)));
+    vao.setAttrib(2, 2, 9 * sizeof(float), (void*)(7 * sizeof(float)));
+
+    texture defaultTexture;
+    defaultTexture.init("../../assets/panting.png", 0);
+    defaultShader.setInt("tex0", 0);
 
     while(!glfwWindowShouldClose(window))
     {
