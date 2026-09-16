@@ -14,4 +14,5 @@ public:
     void use();
 
     void setInt(const char* uniform, int value);
+    void setMat4(const char* uniform, glm::mat4 value);
 };

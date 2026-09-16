@@ -37,3 +37,9 @@ void shader::setInt(const char* uniform, int value)
     GLuint uniformLocation = glGetUniformLocation(program, uniform);
     glUniform1i(uniformLocation, value);
 }
+
+void shader::setMat4(const char *uniform, glm::mat4 value)
+{
+    GLuint uniformLocation = glGetUniformLocation(program, uniform);
+    glUniformMatrix4fv(uniformLocation, 1, GL_FALSE, glm::value_ptr(value));
+}

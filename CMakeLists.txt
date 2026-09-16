@@ -6,11 +6,14 @@ set(CMAKE_CXX_STANDARD 17)
 find_package(OpenGL REQUIRED)
 
 add_subdirectory(external/glfw)
+add_subdirectory(external/glm)
 
 add_executable(engine
     src/main.cpp
 
     src/engine/buffers.cpp
+    src/engine/camera.cpp
+    src/engine/input.cpp
     src/engine/shader.cpp
     src/engine/texture.cpp
 
@@ -22,4 +25,4 @@ target_include_directories(engine PRIVATE
     external/stb
 )
 
-target_link_libraries(engine PRIVATE OpenGL::GL glfw)
+target_link_libraries(engine PRIVATE OpenGL::GL glfw glm::glm)

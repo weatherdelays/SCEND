@@ -1,5 +1,5 @@
 #include "engine/buffers.hpp"
-#include "engine/shader.hpp"
+#include "engine/camera.hpp"
 #include "engine/texture.hpp"
 
 // screen size
@@ -31,7 +31,7 @@ int main()
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_RESIZABLE, GL_FALSE);
 
-    GLFWwindow* window = glfwCreateWindow(W, H, "tutorial_engine", nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(W, H, "Hello, World!", nullptr, nullptr);
     if(window == nullptr) { glfwTerminate(); return -1; }
 
     glfwMakeContextCurrent(window);
@@ -58,10 +58,15 @@ int main()
     defaultTexture.init("../../assets/panting.png", 0);
     defaultShader.setInt("tex0", 0);
 
+    camera cam(window, defaultShader);
+    cam.init(glm::vec3(0.0f, 0.0f, 1.0f), W, H);
+
     while(!glfwWindowShouldClose(window))
     {
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
+
+        cam.update();
 
         defaultShader.use();
         vao.bind();
