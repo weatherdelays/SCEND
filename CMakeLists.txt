@@ -14,7 +14,10 @@ add_executable(engine
     src/engine/buffers.cpp
     src/engine/camera.cpp
     src/engine/input.cpp
+    src/engine/mesh.cpp
+    src/engine/model.cpp
     src/engine/shader.cpp
+    src/engine/terrain.cpp
     src/engine/texture.cpp
 
     external/glad/src/glad.c

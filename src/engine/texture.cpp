@@ -1,6 +1,6 @@
 #include "texture.hpp"
 
-void texture::init(std::string path, int index)
+texture::texture(const char* path, int index)
 {
     glGenTextures(1, &ID);
     glActiveTexture(GL_TEXTURE0 + index);
@@ -18,7 +18,7 @@ void texture::init(std::string path, int index)
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-    unsigned char* data = stbi_load(path.c_str(), &width, &height, &channelCount, 0);
+    unsigned char* data = stbi_load(path, &width, &height, &channelCount, 0);
 
     std::cout << "texture loaded at path: " << path << "\n" << "WIDTH: " << width << " HEIGHT: " << height << " CHANNELS: " << channelCount << std::endl;
 

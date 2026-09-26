@@ -24,7 +24,7 @@ void camera::update()
     deltaTime = currentFrame - lastFrame;
     lastFrame = currentFrame;
 
-    float camSpeed = 1.0f * deltaTime;
+    float camSpeed = 10.0f * deltaTime;
 
     inpt.process(w);
 

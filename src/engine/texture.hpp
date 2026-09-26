@@ -6,9 +6,9 @@
 
 class texture
 {
-    public:
+public:
 
-    void init(std::string path, int index);
+    texture(const char* path, int index);
 
     unsigned int ID;
 

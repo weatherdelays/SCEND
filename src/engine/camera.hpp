@@ -1,7 +1,7 @@
 #pragma once
 
-#include "shader.hpp"
 #include "input.hpp"
+#include "shader.hpp"
 
 class camera
 {
