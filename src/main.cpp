@@ -1,8 +1,7 @@
 #define STB_IMAGE_IMPLEMENTATION
 
 #include "engine/camera.hpp"
-#include "engine/model.hpp"
-#include "engine/terrain.hpp"
+#include "engine/interface.hpp"
 
 // screen size
 int W = 1080;
@@ -52,7 +51,7 @@ int main()
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_RESIZABLE, GL_FALSE);
 
-    GLFWwindow* window = glfwCreateWindow(W, H, "Hello, World!", nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(W, H, "terrain!", nullptr, nullptr);
     if(window == nullptr) { glfwTerminate(); return -1; }
 
     glfwMakeContextCurrent(window);
@@ -68,35 +67,11 @@ int main()
     camera cam(window, defaultShader);
     cam.init(glm::vec3(0.0f, 0.0f, 0.0f), W, H);
 
+    interface UI;
+    UI.init(window);
+
     terrain ter;
-    ter.generate(256, 256, 1.0f, 5.0f, 0.5f, 42);
-
-    std::vector<model> models
-    {
-        /*
-        model
-        (
-            "square",
-            vertices,
-            indices,
-            "../../assets/panting.png",
-            glm::vec3(0.0f, 0.0f, -1.0f),
-            glm::vec3(0.0f),
-            glm::vec3(1.0f)
-        )
-        */
-
-        model
-        (
-            "terrain",
-            ter.vertices,
-            ter.indices,
-            "../../assets/notexture.png",
-            glm::vec3(-64.0f, -5.0f, -64.0f),
-            glm::vec3(0.0f),
-            glm::vec3(1.0f)
-        )
-    };
+    ter.generate(256, 256, 1.0f, 5.0f, 0.5f);
 
     while(!glfwWindowShouldClose(window))
     {
@@ -105,10 +80,9 @@ int main()
 
         cam.update();
 
-        for(model& m : models)
-        {
-            m.draw(defaultShader);
-        }
+        ter.draw(defaultShader);
+
+        UI.drawTerrainWindow(ter);
 
         glfwSwapBuffers(window);
         glfwPollEvents();

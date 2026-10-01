@@ -1,7 +1,11 @@
 #include "terrain.hpp"
 
-void terrain::generate(int resX, int resY, float vertDistance, float heightScale, float noiseScale, int seed)
+terrain::terrain() : terrainModel(nullptr) {}
+
+void terrain::generate(int resX, int resY, float vertDistance, float heightScale, float noiseScale)
 {
+    terrainModel = nullptr;
+
     resolutionX = resX;
     resolutionY = resY;
 
@@ -14,7 +18,9 @@ void terrain::generate(int resX, int resY, float vertDistance, float heightScale
         for(int j = 0; j < resolutionX; j++)
         {
             // position
-            float height = (glm::perlin(glm::vec2(j * vertDistance, i * vertDistance) * noiseScale) * 0.5f + 0.5f) * heightScale;
+
+            glm::vec2 noisePos = glm::vec2(j * vertDistance, i * vertDistance) * noiseScale;
+            float height = (glm::perlin(noisePos) * 0.5f + 0.5f) * heightScale;
             
             vertices.push_back(j * vertDistance);
             vertices.push_back(height);
@@ -53,4 +59,17 @@ void terrain::generate(int resX, int resY, float vertDistance, float heightScale
             indices.push_back(bottomRight);
         }
     }
+
+    terrainModel = std::make_unique<model>
+    (
+        "terrain",
+        vertices,
+        indices,
+        "../../assets/notexture.png",
+        glm::vec3(0.0f),
+        glm::vec3(0.0f),
+        glm::vec3(1.0f)
+    );
 }
+
+void terrain::draw(shader &s) { terrainModel->draw(s); }
