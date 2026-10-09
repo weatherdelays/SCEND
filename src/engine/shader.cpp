@@ -1,15 +1,19 @@
-#include "shader.hpp"
+#include "engine/shader.hpp"
 
 void shader::init(std::string vertPath, std::string fragPath)
 {
+    std::string vertRootPath = "../../" + vertPath;
+    std::string fragRootPath = "../../" + fragPath;
+
     program = glCreateProgram();
 
-    std::string vertCode = readFile(vertPath);
-    std::string fragCode = readFile(fragPath);
-
+    // read shader files
+    std::string vertCode = readFile(vertRootPath);
+    std::string fragCode = readFile(fragRootPath);
     const char* vertSource = vertCode.c_str();
     const char* fragSource = fragCode.c_str();
 
+    // create shaders
     vertShader = glCreateShader(GL_VERTEX_SHADER);
     glShaderSource(vertShader, 1, &vertSource, nullptr);
     glCompileShader(vertShader);
@@ -18,20 +22,20 @@ void shader::init(std::string vertPath, std::string fragPath)
     glShaderSource(fragShader, 1, &fragSource, nullptr);
     glCompileShader(fragShader);
 
+    // attach and delete shaders
     glAttachShader(program, vertShader);
     glAttachShader(program, fragShader);
+    glDeleteShader(vertShader);
+    glDeleteShader(fragShader);
 
     glLinkProgram(program);
     glUseProgram(program);
-
-    glDeleteShader(vertShader);
-    glDeleteShader(fragShader);
 }
 
 void shader::link() { glLinkProgram(program); }
-
 void shader::use() { glUseProgram(program); }
 
+// shader uniform functions
 void shader::setInt(const char* uniform, int value)
 {
     GLuint uniformLocation = glGetUniformLocation(program, uniform);

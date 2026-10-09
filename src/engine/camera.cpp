@@ -1,11 +1,11 @@
-#include "camera.hpp"
-
-camera::camera(GLFWwindow* window, shader &shader) : w(window), s(shader) {}
+#include "engine/camera.hpp"
 
 void camera::init(glm::vec3 position, int screenX, int screenY)
 {
     x = screenX;
     y = screenY;
+
+    aspect = static_cast<float>(x) / static_cast<float>(y);
 
     pos = position;
 
@@ -18,32 +18,28 @@ void camera::init(glm::vec3 position, int screenX, int screenY)
     view = glm::lookAt(pos, pos + frontAxis, upAxis);
 }
 
-void camera::update()
+void camera::update(window& w, shader& s, input& i)
 {
+    // set up delta time
     currentFrame = static_cast<float>(glfwGetTime());
     deltaTime = currentFrame - lastFrame;
     lastFrame = currentFrame;
 
     float camSpeed = 10.0f * deltaTime;
 
-    inpt.process(w);
+    if(i.isKeyPressed(GLFW_KEY_W)) { pos += frontAxis                                     * camSpeed; } // move forwards
+    if(i.isKeyPressed(GLFW_KEY_A)) { pos -= glm::normalize(glm::cross(frontAxis, upAxis)) * camSpeed; } // move left
+    if(i.isKeyPressed(GLFW_KEY_S)) { pos -= frontAxis                                     * camSpeed; } // move backwards
+    if(i.isKeyPressed(GLFW_KEY_D)) { pos += glm::normalize(glm::cross(frontAxis, upAxis)) * camSpeed; } // move right
 
-    if(inpt.isKeyPressed(GLFW_KEY_W)) { pos += frontAxis                                     * camSpeed; }
-    if(inpt.isKeyPressed(GLFW_KEY_A)) { pos -= glm::normalize(glm::cross(frontAxis, upAxis)) * camSpeed; }
-    if(inpt.isKeyPressed(GLFW_KEY_S)) { pos -= frontAxis                                     * camSpeed; }
-    if(inpt.isKeyPressed(GLFW_KEY_D)) { pos += glm::normalize(glm::cross(frontAxis, upAxis)) * camSpeed; }
-
-    if(inpt.isMouseButtonPressed(GLFW_MOUSE_BUTTON_2))
+    if(i.mouseButtonPress(GLFW_MOUSE_BUTTON_2))
     {   
-        if(initPress)
-        {
-            initPress = false;
-            inpt.resetMouseOffset();
-            glfwSetInputMode(w, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-            return;
-        }
-
-        glm::vec2 mouseOffset = inpt.getMouseOffset();
+        i.resetMouseOffset();
+        glfwSetInputMode(w.getWindow(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    }
+    else if (i.isMouseButtonPressed(GLFW_MOUSE_BUTTON_2))
+    {
+        glm::vec2 mouseOffset = i.getMouseOffset();
         yaw   += mouseOffset.x * camSens;
         pitch += mouseOffset.y * camSens;
 
@@ -57,8 +53,8 @@ void camera::update()
         direction.y = sin(glm::radians(pitch));
         direction.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
         frontAxis   = glm::normalize(direction);
-    }
-    else { glfwSetInputMode(w, GLFW_CURSOR, GLFW_CURSOR_NORMAL); initPress = true; }
+    } 
+    else { glfwSetInputMode(w.getWindow(), GLFW_CURSOR, GLFW_CURSOR_NORMAL); }
 
     right = glm::normalize(glm::cross(upAxis, direction));
     up = glm::cross(direction, right);

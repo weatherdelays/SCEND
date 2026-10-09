@@ -1,17 +1,16 @@
 #pragma once
 
-#include "input.hpp"
-#include "shader.hpp"
+#include "engine/input.hpp"
+#include "engine/shader.hpp"
+#include "engine/window.hpp"
 
 class camera
 {
 public:
 
-    camera(GLFWwindow* window, shader& shader);
-
     void init(glm::vec3 position, int screenX, int screenY);
 
-    void update();
+    void update(window& wndw, shader& s, input& i);
 
     float deltaTime = 0.0f;
 
@@ -24,19 +23,13 @@ private:
 
     float camSens = 0.1f;
 
-    bool initPress = true;
-
     float yaw   = -90.0f;
     float pitch =   0.0f;
 
     float fov = 90.0f;
-    float aspect = static_cast<float>(x) / static_cast<float>(y);
+    float aspect = 1.0f;
     float nearPlane = 0.01f;
     float farPlane = 10000.0f;
-
-    GLFWwindow* w;
-    shader& s;
-    input inpt;
 
     glm::vec3 pos;
 

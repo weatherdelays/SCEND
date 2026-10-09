@@ -1,12 +1,43 @@
-#include "input.hpp"
+#include "engine/input.hpp"
 
-void input::process(GLFWwindow* window)
+void input::init(window& w) { wndw = w; }
+
+bool input::isKeyPressed(int key)               { return glfwGetKey(wndw.getWindow(), key); }
+bool input::isMouseButtonPressed(int button)    { return glfwGetMouseButton(wndw.getWindow(), button); }
+
+bool input::keyPress(int key)
 {
-    this->window = window;
+    bool isPressed = isKeyPressed(key);
+
+    if (isPressed && keyInitPress)
+    {
+        keyInitPress = false;
+        return true;
+    }
+    else if(!isPressed)
+    {
+        keyInitPress = true;
+    }
+
+    return false;
 }
 
-bool input::isKeyPressed(int key)               { return glfwGetKey(window, key); }
-bool input::isMouseButtonPressed(int button)    { return glfwGetMouseButton(window, button); }
+bool input::mouseButtonPress(int button)
+{
+    bool isPressed = isMouseButtonPressed(button);
+
+    if (isPressed && mouseButtonInitPress)
+    {
+        mouseButtonInitPress = false;
+        return true;
+    }
+    else if(!isPressed)
+    {
+        mouseButtonInitPress = true;
+    }
+
+    return false;
+}
 
 glm::vec2 input::getMouseOffset()
 {
@@ -15,7 +46,7 @@ glm::vec2 input::getMouseOffset()
     double xpos;
     double ypos;
 
-    glfwGetCursorPos(window, &xpos, &ypos);
+    glfwGetCursorPos(wndw.getWindow(), &xpos, &ypos);
 
     offset.x = (float)xpos - lastMousePos.x;
     offset.y = lastMousePos.y - (float)ypos;
@@ -31,7 +62,7 @@ void input::resetMouseOffset()
     double xpos;
     double ypos;
 
-    glfwGetCursorPos(window, &xpos, &ypos);
+    glfwGetCursorPos(wndw.getWindow(), &xpos, &ypos);
 
     lastMousePos.x = (float)xpos;
     lastMousePos.y = (float)ypos;

@@ -15,28 +15,22 @@ file(GLOB IMGUI
     "external/imgui/backends/imgui_impl_opengl3.cpp"
 )
 
+file(GLOB SRC "src/engine/*.cpp")
+
 add_executable(engine
     src/main.cpp
-
-    src/engine/buffers.cpp
-    src/engine/camera.cpp
-    src/engine/input.cpp
-    src/engine/interface.cpp
-    src/engine/mesh.cpp
-    src/engine/model.cpp
-    src/engine/shader.cpp
-    src/engine/terrain.cpp
-    src/engine/texture.cpp
+    ${SRC}
 
     external/glad/src/glad.c
-
     ${IMGUI}
 )
 
 target_include_directories(engine PRIVATE
-    external/glad/include
-    external/stb
-    external/imgui
+    include/
+    
+    external/glad/include/
+    external/stb/
+    external/imgui/
 )
 
 target_link_libraries(engine PRIVATE OpenGL::GL glfw glm::glm)

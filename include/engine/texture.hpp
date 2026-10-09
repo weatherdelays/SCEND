@@ -2,18 +2,20 @@
 
 #include "stb_image.h"
 
-#include "../utils.hpp"
+#include "utils.hpp"
 
 class texture
 {
 public:
 
-    texture(const char* path, int index);
-
-    unsigned int ID;
-
-    int width, height, channelCount;
+    texture(std::string path, int index);
 
     void bind();
     void unbind();
+
+private:
+    
+    unsigned int ID;
+
+    int width, height, channelCount;
 };

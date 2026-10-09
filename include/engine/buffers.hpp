@@ -1,6 +1,13 @@
 #pragma once
 
-#include "../utils.hpp"
+#include "utils.hpp"
+
+struct vertex
+{
+    glm::vec3 position;
+    glm::vec4 color;
+    glm::vec2 texCoords;
+};
 
 class EBO
 {
@@ -20,7 +27,7 @@ class VBO
 {
 public:
 
-    void init(std::vector<float> vertices, size_t size);
+    void init(std::vector<vertex>& vertices, size_t size);
 
     unsigned int ID;
 

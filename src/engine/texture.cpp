@@ -1,11 +1,14 @@
-#include "texture.hpp"
+#include "engine/texture.hpp"
 
-texture::texture(const char* path, int index)
+texture::texture(std::string path, int index)
 {
+    std::string rootPath = "../../" + path;
+
     glGenTextures(1, &ID);
     glActiveTexture(GL_TEXTURE0 + index);
     glBindTexture(GL_TEXTURE_2D, ID);
 
+    // texture parameters
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -18,10 +21,11 @@ texture::texture(const char* path, int index)
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-    unsigned char* data = stbi_load(path, &width, &height, &channelCount, 0);
+    // load texture
+    unsigned char* data = stbi_load(rootPath.c_str(), &width, &height, &channelCount, 0);
+    std::cout << "texture loaded at path: " << rootPath << "\n" << "WIDTH: " << width << " HEIGHT: " << height << " CHANNELS: " << channelCount << std::endl;
 
-    std::cout << "texture loaded at path: " << path << "\n" << "WIDTH: " << width << " HEIGHT: " << height << " CHANNELS: " << channelCount << std::endl;
-
+    // find image format
     GLuint imageFormat;
     switch(channelCount)
     {
@@ -50,11 +54,10 @@ texture::texture(const char* path, int index)
     }
     else
     {
-        std::cout << "failed to load texture at path " << path << std::endl;
+        std::cout << "failed to load texture at path " << rootPath << std::endl;
     }
     stbi_image_free(data);
 }
 
 void texture::bind() { glBindTexture(GL_TEXTURE_2D, ID); }
-
 void texture::unbind() { glBindTexture(GL_TEXTURE_2D, 0); }

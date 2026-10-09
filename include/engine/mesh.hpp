@@ -1,13 +1,13 @@
 #pragma once
 
-#include "buffers.hpp"
-#include "shader.hpp"
+#include "engine/buffers.hpp"
+#include "engine/shader.hpp"
 
 class mesh
 {
 public:
 
-    mesh(std::vector<float> vertices, std::vector<unsigned int> indices);
+    mesh(std::vector<vertex> vertices, std::vector<unsigned int> indices);
 
     void draw(shader& s);
 

@@ -1,71 +1,65 @@
-#include "terrain.hpp"
+#include "engine/terrain.hpp"
 
-terrain::terrain() : terrainModel(nullptr) {}
-
-void terrain::generate(int resX, int resY, float vertDistance, float heightScale, float noiseScale)
+void terrain::generate(terrainParams params)
 {
     terrainModel = nullptr;
-
-    resolutionX = resX;
-    resolutionY = resY;
 
     vertices.clear();
     indices.clear();
 
-    // create vertices
-    for(int i = 0; i < resolutionY; i++)
+    // create vertices and indices
+    for(int i = 0; i < params.resY; i++)
     {
-        for(int j = 0; j < resolutionX; j++)
+        for(int j = 0; j < params.resX; j++)
         {
-            // position
+            // vertices
+            vertex vert;
 
-            glm::vec2 noisePos = glm::vec2(j * vertDistance, i * vertDistance) * noiseScale;
-            float height = (glm::perlin(noisePos) * 0.5f + 0.5f) * heightScale;
-            
-            vertices.push_back(j * vertDistance);
-            vertices.push_back(height);
-            vertices.push_back(i * vertDistance);
+            // position
+            glm::vec2 noisePos = glm::vec2(j * params.vertDistance, i * params.vertDistance) * params.noiseScale;
+            float height = (glm::perlin(noisePos) * 0.5f + 0.5f) * params.heightScale;
+
+            vert.position.x = j * params.vertDistance;
+            vert.position.y = height;
+            vert.position.z = i * params.vertDistance;
 
             // color
-            vertices.push_back(height / 5);
-            vertices.push_back(0.0f);
-            vertices.push_back(height / 2);
-            vertices.push_back(1.0f);
+            vert.color = glm::vec4(1.0f);
 
             // tex coords
-            vertices.push_back((float)j / (float)resolutionX);
-            vertices.push_back((((float)i / (float)resolutionY) * -1) + 1);
+            vert.texCoords.s = (float)j / (float)params.resX;
+            vert.texCoords.t = (((float)i / (float)params.resY) * -1) + 1;
+
+            vertices.push_back(vert);
+
+            // indices
+            if (i < params.resY - 1 && j < params.resX - 1)
+            {
+                unsigned int topLeft = i * params.resX + j;
+                unsigned int topRight = topLeft + 1;
+                unsigned int bottomLeft = topLeft + params.resX;
+                unsigned int bottomRight = bottomLeft + 1;
+
+                // first triangle
+                indices.push_back(topLeft);
+                indices.push_back(bottomLeft);
+                indices.push_back(topRight);
+
+                // second triangle
+                indices.push_back(topRight);
+                indices.push_back(bottomLeft);
+                indices.push_back(bottomRight);
+            }
         }
     }
 
-    // create indices
-    for (int i = 0; i < resolutionY - 1; ++i)
-    {
-        for (int j = 0; j < resolutionX - 1; ++j)
-        {
-            unsigned int topLeft = i * resolutionX + j;
-            unsigned int topRight = topLeft + 1;
-            unsigned int bottomLeft = topLeft + resolutionX;
-            unsigned int bottomRight = bottomLeft + 1;
-
-            // first triangle
-            indices.push_back(topLeft);
-            indices.push_back(bottomLeft);
-            indices.push_back(topRight);
-
-            // second triangle
-            indices.push_back(topRight);
-            indices.push_back(bottomLeft);
-            indices.push_back(bottomRight);
-        }
-    }
-
+    // create the model for rendering
     terrainModel = std::make_unique<model>
     (
         "terrain",
         vertices,
         indices,
-        "../../assets/notexture.png",
+        "assets/panting.png",
         glm::vec3(0.0f),
         glm::vec3(0.0f),
         glm::vec3(1.0f)

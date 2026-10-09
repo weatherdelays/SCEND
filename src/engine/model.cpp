@@ -1,20 +1,20 @@
-#include "model.hpp"
+#include "engine/model.hpp"
 
 model::model
 (
     std::string name,
-    std::vector<float> vertices,
-    std::vector<unsigned int> indices,
+    std::vector<vertex>& vertices,
+    std::vector<unsigned int>& indices,
     const char* texturePath,
     glm::vec3 position,
     glm::vec3 rotation,
     glm::vec3 scale
 )
 {
-    this->name = name;
+    nam = name;
     pos = position;
     rot = rotation;
-    this->scale = scale;
+    sca = scale;
 
     meshes.push_back(mesh(vertices, indices));
     textures.push_back(texture(texturePath, 0));
@@ -40,7 +40,7 @@ void model::draw(shader& s)
     modelMatrix = glm::rotate(modelMatrix, glm::radians(rot.x), glm::vec3(1.0f, 0.0f, 0.0f));
     modelMatrix = glm::rotate(modelMatrix, glm::radians(rot.y), glm::vec3(0.0f, 1.0f, 0.0f));
     modelMatrix = glm::rotate(modelMatrix, glm::radians(rot.z), glm::vec3(0.0f, 0.0f, 1.0f));
-    modelMatrix = glm::scale(modelMatrix, scale);
+    modelMatrix = glm::scale(modelMatrix, sca);
 
     s.setMat4("model", modelMatrix);
 

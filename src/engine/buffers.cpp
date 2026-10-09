@@ -1,4 +1,4 @@
-#include "buffers.hpp"
+#include "engine/buffers.hpp"
 
 void EBO::init(std::vector<unsigned int> indices, size_t size)
 {
@@ -14,7 +14,7 @@ void EBO::unbind() { glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0); }
 
 //////////////////////////////////////////
 
-void VBO::init(std::vector<float> vertices, size_t size)
+void VBO::init(std::vector<vertex>& vertices, size_t size)
 {
     glGenBuffers(1, &ID);
     glBindBuffer(GL_ARRAY_BUFFER, ID);
