@@ -37,14 +37,33 @@ int main()
 
     ter.generate(params);
 
+    std::vector<model> models
+    {
+        model
+        (
+            "cube",
+            "assets/models/cube.obj",
+            "assets/textures/panting.png",
+            glm::vec3(0.0f),
+            glm::vec3(0.0f),
+            glm::vec3(1.0f)
+        )
+    };
+
     while(!wndw.shouldClose())
     {
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         cam.update(wndw, defaultShader, inpt);
-        ter.draw(defaultShader);
-        gui.drawTerrainWindow(ter);
+        //ter.draw(defaultShader);
+
+        for(model& m : models)
+        {
+            m.draw(defaultShader);
+        }
+
+        //gui.drawTerrainWindow(ter);
 
         wndw.swapBuffers();
         glfwPollEvents();

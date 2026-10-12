@@ -5,6 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 
 find_package(OpenGL REQUIRED)
 
+add_subdirectory(external/assimp)
 add_subdirectory(external/glfw)
 add_subdirectory(external/glm)
 
@@ -33,4 +34,4 @@ target_include_directories(engine PRIVATE
     external/imgui/
 )
 
-target_link_libraries(engine PRIVATE OpenGL::GL glfw glm::glm)
+target_link_libraries(engine PRIVATE OpenGL::GL assimp::assimp glfw glm::glm)

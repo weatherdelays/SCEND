@@ -59,7 +59,7 @@ void terrain::generate(terrainParams params)
         "terrain",
         vertices,
         indices,
-        "assets/panting.png",
+        "assets/textures/panting.png",
         glm::vec3(0.0f),
         glm::vec3(0.0f),
         glm::vec3(1.0f)
