@@ -5,16 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 
 find_package(OpenGL REQUIRED)
 
-add_subdirectory(external/assimp)
-add_subdirectory(external/glfw)
-add_subdirectory(external/glm)
-
-file(GLOB IMGUI
-    "external/imgui/*.cpp"
-    "external/imgui/misc/cpp/*.cpp"
-    "external/imgui/backends/imgui_impl_glfw.cpp"
-    "external/imgui/backends/imgui_impl_opengl3.cpp"
-)
+include(cmake/deps.cmake)
 
 file(GLOB SRC "src/engine/*.cpp")
 
@@ -30,8 +21,13 @@ target_include_directories(engine PRIVATE
     include/
     
     external/glad/include/
-    external/stb/
     external/imgui/
+    external/stb/
 )
 
-target_link_libraries(engine PRIVATE OpenGL::GL assimp::assimp glfw glm::glm)
+target_link_libraries(engine PRIVATE
+    OpenGL::GL
+    glfw
+    glm::glm
+    assimp::assimp
+)
