@@ -19,7 +19,6 @@ add_executable(engine
 
 target_include_directories(engine PRIVATE
     include/
-    
     external/glad/include/
     external/imgui/
     external/stb/

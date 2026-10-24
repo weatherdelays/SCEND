@@ -2,6 +2,9 @@
 
 void window::init(int width, int height, const char* title)
 {
+    this->width = width;
+    this->height = height;
+
     // OpenGL / window properites
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);

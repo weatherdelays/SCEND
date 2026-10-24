@@ -15,6 +15,9 @@ public:
     bool shouldClose();
     void destroy();
 
+    int width = 0;
+    int height = 0;
+
 private:
 
     GLFWwindow* wndw = nullptr;

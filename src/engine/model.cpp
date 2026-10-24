@@ -11,10 +11,10 @@ model::model
     glm::vec3 scale
 )
 {
-    nam = name;
-    pos = position;
-    rot = rotation;
-    sca = scale;
+    this->name = name;
+    this->position = position;
+    this->rotation = rotation;
+    this->scale = scale;
 
     meshes.push_back(mesh(vertices, indices));
     textures.push_back(texture(texturePath, 0));
@@ -30,10 +30,10 @@ model::model
     glm::vec3 scale
 )
 {
-    nam = name;
-    pos = position;
-    rot = rotation;
-    sca = scale;
+    this->name = name;
+    this->position = position;
+    this->rotation = rotation;
+    this->scale = scale;
 
     meshes = loadModel(modelPath);
     textures.push_back(texture(texturePath, 0));
@@ -42,11 +42,11 @@ model::model
 void model::draw(shader& s)
 {
     glm::mat4 modelMatrix = glm::mat4(1.0f);
-    modelMatrix = glm::translate(modelMatrix, pos);
-    modelMatrix = glm::rotate(modelMatrix, glm::radians(rot.x), glm::vec3(1.0f, 0.0f, 0.0f));
-    modelMatrix = glm::rotate(modelMatrix, glm::radians(rot.y), glm::vec3(0.0f, 1.0f, 0.0f));
-    modelMatrix = glm::rotate(modelMatrix, glm::radians(rot.z), glm::vec3(0.0f, 0.0f, 1.0f));
-    modelMatrix = glm::scale(modelMatrix, sca);
+    modelMatrix = glm::translate(modelMatrix, position);
+    modelMatrix = glm::rotate(modelMatrix, glm::radians(rotation.x), glm::vec3(1.0f, 0.0f, 0.0f));
+    modelMatrix = glm::rotate(modelMatrix, glm::radians(rotation.y), glm::vec3(0.0f, 1.0f, 0.0f));
+    modelMatrix = glm::rotate(modelMatrix, glm::radians(rotation.z), glm::vec3(0.0f, 0.0f, 1.0f));
+    modelMatrix = glm::scale(modelMatrix, scale);
 
     s.setMat4("model", modelMatrix);
 

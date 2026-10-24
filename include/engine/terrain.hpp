@@ -20,13 +20,14 @@ public:
 
     void generate(terrainParams params);
 
-    void draw(shader& s);
+    void cleanup();
+
+    std::vector<vertex> getVertices();
+    std::vector<unsigned int> getIndices();
 
 private:
     
     std::vector<vertex> vertices;
     std::vector<unsigned int> indices;
-
-    std::unique_ptr<model> terrainModel = nullptr;
 
 };

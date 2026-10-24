@@ -4,21 +4,25 @@
 #include "engine/GUI.hpp"
 
 // screen size
-int W = 1080;
-int H = 1080;
+int x = 1440;
+int y = 1080;
+
+std::vector<model> models {};
+
+objectTypes objects { models };
 
 int main()
 {
     if(!glfwInit()) { return -1; }
 
     window wndw;
-    wndw.init(W, H, "terrain!");
+    wndw.init(x, y, "terrain!");
 
     shader defaultShader;
     defaultShader.init("assets/shaders/default.vert", "assets/shaders/default.frag");
 
     camera cam;
-    cam.init(glm::vec3(0.0f), W, H);
+    cam.init(glm::vec3(0.0f), x, y);
 
     input inpt;
     inpt.init(wndw);
@@ -37,8 +41,8 @@ int main()
 
     ter.generate(params);
 
-    std::vector<model> models
-    {
+    models.push_back
+    (
         model
         (
             "cube",
@@ -48,7 +52,21 @@ int main()
             glm::vec3(0.0f),
             glm::vec3(1.0f)
         )
-    };
+    );
+
+    models.push_back
+    (
+        model
+        (
+            "terrain",
+            ter.getVertices(),
+            ter.getIndices(),
+            "assets/textures/panting.png",
+            glm::vec3(0.0f),
+            glm::vec3(0.0f),
+            glm::vec3(1.0f)
+        )
+    );
 
     while(!wndw.shouldClose())
     {
@@ -56,14 +74,16 @@ int main()
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         cam.update(wndw, defaultShader, inpt);
-        //ter.draw(defaultShader);
 
-        for(model& m : models)
+        for(model& m : objects.models)
         {
             m.draw(defaultShader);
         }
 
-        //gui.drawTerrainWindow(ter);
+        gui.newFrame();
+        gui.drawObjectsMenu(objects, inpt);
+        gui.drawPropertiesMenu(objects);
+        gui.render();
 
         wndw.swapBuffers();
         glfwPollEvents();

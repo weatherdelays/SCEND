@@ -2,8 +2,6 @@
 
 void terrain::generate(terrainParams params)
 {
-    terrainModel = nullptr;
-
     vertices.clear();
     indices.clear();
 
@@ -52,18 +50,17 @@ void terrain::generate(terrainParams params)
             }
         }
     }
-
-    // create the model for rendering
-    terrainModel = std::make_unique<model>
-    (
-        "terrain",
-        vertices,
-        indices,
-        "assets/textures/panting.png",
-        glm::vec3(0.0f),
-        glm::vec3(0.0f),
-        glm::vec3(1.0f)
-    );
 }
 
-void terrain::draw(shader &s) { terrainModel->draw(s); }
+void terrain::cleanup()
+{
+    vertices.clear();
+    indices.clear();
+
+    vertices.shrink_to_fit();
+    indices.shrink_to_fit();
+}
+
+std::vector<vertex> terrain::getVertices() { return vertices; }
+
+std::vector<unsigned int> terrain::getIndices() { return indices; }

@@ -2,21 +2,42 @@
 
 #include "engine/terrain.hpp"
 #include "engine/window.hpp"
+#include "engine/input.hpp"
 
 #include "utils.hpp"
 
 #include "imgui.h"
 #include "backends/imgui_impl_glfw.h"
 #include "backends/imgui_impl_opengl3.h"
+#include "misc/cpp/imgui_stdlib.h"
+
+struct objectTypes
+{
+    std::vector<model>& models;
+};
 
 class GUI
 {
 public:
 
     void init(window& wndw);
+
+    void newFrame();
+    void render();
+
+    void drawObjectsMenu(objectTypes& objects, input& inpt);
+    void drawAddMenu(objectTypes& objects);
+    void drawPropertiesMenu(objectTypes& objects);
     void drawTerrainWindow(terrain& ter);
 
 private:
+
+    const ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove;
+
+    float screenSizeX = 0;
+    float screenSizeY = 0;
+
+    int selectedObject = -1;
 
     terrainParams params =
     {
@@ -26,5 +47,6 @@ private:
         5.0f,   // heightScale
         0.5f    // noiseScale
     };
-    
+
+    bool openAddMenu = false;
 };
