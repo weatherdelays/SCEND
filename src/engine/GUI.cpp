@@ -62,8 +62,9 @@ void GUI::drawObjectsMenu(objectTypes& objects, input& inpt)
         }
     }
 
-    if(ImGui::Button("ADD +", ImVec2(-1.0f, 50.0f))) { openAddMenu = true; }
+    if(ImGui::Button("ADD +", ImVec2(-1.0f, 50.0f))) { openAddMenu = !openAddMenu; openTerrainMenu = false; }
     if(openAddMenu) { drawAddMenu(objects); }
+    else if(openTerrainMenu) { drawTerrainMenu(objects); }
 
     ImGui::End();
 }
@@ -98,14 +99,57 @@ void GUI::drawAddMenu(objectTypes &objects)
         );
 
         openAddMenu = false;
+        openTerrainMenu = false;
     }
 
     ImGui::Text("TERRAIN: ");
 
     if(ImGui::Selectable("- TERRAIN"))
     {
-
+        openAddMenu = false;
+        openTerrainMenu = true;
     }
+
+    ImGui::End();
+}
+
+void GUI::drawTerrainMenu(objectTypes &objects)
+{
+    // set window position and size
+    ImVec2 windowPos  = ImVec2(screenSizeX - (screenSizeX / 3) - (screenSizeX / 8), 0.0f);
+    ImVec2 windowSize = ImVec2(screenSizeX / 8, (screenSizeY / 4) + (screenSizeY / 6) + 5);
+    ImGui::SetNextWindowPos(windowPos, ImGuiCond_Always);
+    ImGui::SetNextWindowSize(windowSize, ImGuiCond_Always);
+
+    ImGui::Begin("TERRAIN", false, windowFlags);
+
+    static terrainParams inputParams = defaultParams;
+
+    // register GUI elements
+
+    ImGui::PushItemWidth(-1.0f);
+
+    ImGui::Text("RES (X)");
+    ImGui::InputInt("##RESX", &inputParams.resX, 0, 0);
+    ImGui::Text("RES (Y)");
+    ImGui::InputInt("##RESY", &inputParams.resY, 0, 0);
+    ImGui::Text("VERT DISTANCE");
+    ImGui::InputFloat("##VERTDISTANCE", &inputParams.vertDistance);
+    ImGui::Text("HEIGHT SCALE");
+    ImGui::InputFloat("##HEIGHTSCALE", &inputParams.heightScale);
+    ImGui::Text("NOISE SCALE");
+    ImGui::InputFloat("##NOISESCALE", &inputParams.noiseScale);
+
+    ImGui::NewLine();
+    ImGui::NewLine();
+
+    if(ImGui::Button("GENERATE", ImVec2(-1.0f, 50.0f)))
+    {
+        openTerrainMenu = false;
+        generateTerrain(objects, inputParams);
+    }
+
+    ImGui::PopItemWidth();
 
     ImGui::End();
 }
@@ -164,29 +208,22 @@ void GUI::drawPropertiesMenu(objectTypes& objects)
     ImGui::End();
 }
 
-void GUI::drawTerrainWindow(terrain &ter)
+void GUI::generateTerrain(objectTypes& objects, terrainParams params)
 {
-    // set window position and size
-    //ImVec2 windowPos  = ImVec2( put stuff in here :P );
-    //ImVec2 windowSize = ImVec2( also in here too );
-    //ImGui::SetNextWindowPos(windowPos, ImGuiCond_Always);
-    //ImGui::SetNextWindowSize(windowSize, ImGuiCond_Always);
+    terrain ter;
+    ter.generate(params);
 
-    ImGui::Begin("TERRAIN", false, windowFlags);
-
-    // register GUI elements
-
-    ImGui::InputInt("RESOLUTION (X)", &params.resX);
-    ImGui::InputInt("RESOLUTION (Y)", &params.resY);
-
-    ImGui::InputFloat("VERTEX DISTANCE", &params.vertDistance);
-    ImGui::InputFloat("HEIGHT SCALE", &params.heightScale);
-    ImGui::InputFloat("NOISE SCALE", &params.noiseScale);
-
-    if(ImGui::Button("REGENERATE"))
-    {
-        
-    }
-
-    ImGui::End();
+    objects.models.push_back
+    (
+        model
+        (
+            "terrain",
+            ter.getVertices(),
+            ter.getIndices(),
+            "assets/textures/grass.jpg",
+            glm::vec3(0.0f),
+            glm::vec3(0.0f),
+            glm::vec3(1.0f)
+        )
+    );
 }

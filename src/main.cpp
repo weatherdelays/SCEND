@@ -30,37 +30,12 @@ int main()
     GUI gui;
     gui.init(wndw);
 
-    terrain ter;
-    terrainParams params;
-
-    params.resX         = 256;
-    params.resY         = 256;
-    params.vertDistance = 0.1f;
-    params.heightScale  = 5.0f;
-    params.noiseScale   = 0.5f;
-
-    ter.generate(params);
-
     models.push_back
     (
         model
         (
             "cube",
             "assets/models/cube.obj",
-            "assets/textures/panting.png",
-            glm::vec3(0.0f),
-            glm::vec3(0.0f),
-            glm::vec3(1.0f)
-        )
-    );
-
-    models.push_back
-    (
-        model
-        (
-            "terrain",
-            ter.getVertices(),
-            ter.getIndices(),
             "assets/textures/panting.png",
             glm::vec3(0.0f),
             glm::vec3(0.0f),

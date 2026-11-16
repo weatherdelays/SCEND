@@ -27,8 +27,8 @@ public:
 
     void drawObjectsMenu(objectTypes& objects, input& inpt);
     void drawAddMenu(objectTypes& objects);
+    void drawTerrainMenu(objectTypes& objects);
     void drawPropertiesMenu(objectTypes& objects);
-    void drawTerrainWindow(terrain& ter);
 
 private:
 
@@ -39,14 +39,17 @@ private:
 
     int selectedObject = -1;
 
-    terrainParams params =
+    terrainParams defaultParams =
     {
         256,    // resX
         256,    // resY
-        1.0f,   // vertDistance
+        0.1f,   // vertDistance
         5.0f,   // heightScale
         0.5f    // noiseScale
     };
 
+    void generateTerrain(objectTypes& objects, terrainParams params);
+
     bool openAddMenu = false;
+    bool openTerrainMenu = false;
 };
