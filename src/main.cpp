@@ -34,8 +34,8 @@ int main()
     (
         model
         (
-            "cube",
-            "assets/models/cube.obj",
+            "test cube",
+            "assets/models/engine/cube.obj",
             "assets/textures/panting.png",
             glm::vec3(0.0f),
             glm::vec3(0.0f),
@@ -50,14 +50,10 @@ int main()
 
         cam.update(wndw, defaultShader, inpt);
 
-        for(model& m : objects.models)
-        {
-            m.draw(defaultShader);
-        }
+        defaultShader.setFloat("time", static_cast<float>(glfwGetTime()));
 
         gui.newFrame();
-        gui.drawObjectsMenu(objects, inpt);
-        gui.drawPropertiesMenu(objects);
+        gui.drawObjectsMenu(objects, defaultShader, inpt);
         gui.render();
 
         wndw.swapBuffers();

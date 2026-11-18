@@ -30,7 +30,7 @@ void GUI::render()
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
 
-void GUI::drawObjectsMenu(objectTypes& objects, input& inpt)
+void GUI::drawObjectsMenu(objectTypes& objects, shader& s, input& inpt)
 {
     ImGui::SetNextWindowPos(ImVec2(screenSizeX - (screenSizeX / 3), 0.0f), ImGuiCond_Always);
     ImGui::SetNextWindowSize(ImVec2(screenSizeX / 3, screenSizeY / 4), ImGuiCond_Always);
@@ -48,13 +48,20 @@ void GUI::drawObjectsMenu(objectTypes& objects, input& inpt)
             std::string objID = objects.models[i].name + "##" + std::to_string(i);
             if(ImGui::Selectable(objID.c_str(), isSelected))
             {
+                selectTime = static_cast<float>(glfwGetTime());
                 selectedObject = i;
             }
         }
 
         ImGui::EndListBox();
 
-        // delete objects
+        // deselect selected object when clicking outside of any GUI element
+        if(inpt.mouseButtonPress(GLFW_MOUSE_BUTTON_1) && !ImGui::IsAnyItemHovered() && selectedObject != -1)
+        {
+            deselectBuffer = true;
+        }
+
+        // delete the selected object when pressing the delete key
         if(inpt.keyPress(GLFW_KEY_DELETE) && selectedObject != -1)
         {
             objects.models.erase(objects.models.begin() + selectedObject);
@@ -62,9 +69,27 @@ void GUI::drawObjectsMenu(objectTypes& objects, input& inpt)
         }
     }
 
-    if(ImGui::Button("ADD +", ImVec2(-1.0f, 50.0f))) { openAddMenu = !openAddMenu; openTerrainMenu = false; }
+    if(ImGui::Button(openAddMenu || openTerrainMenu ? "CLOSE -" : "ADD +", ImVec2(-1.0f, 50.0f)))
+    {
+        if(openAddMenu || openTerrainMenu) { openAddMenu = false; openTerrainMenu = false; }
+        else { openAddMenu = true; }
+    }
+
+    if(selectedObject != -1) { drawPropertiesMenu(objects); }
+
     if(openAddMenu) { drawAddMenu(objects); }
     else if(openTerrainMenu) { drawTerrainMenu(objects); }
+
+    s.setFloat("selectTime", selectTime);
+
+    // draw objects
+    for(unsigned int i = 0; i < objects.models.size(); i++)
+    {
+        if(i == selectedObject) { s.setInt("isSelected", true); }
+        else { s.setInt("isSelected", false); }
+        
+        objects.models[i].draw(s);
+    }
 
     ImGui::End();
 }
@@ -81,7 +106,7 @@ void GUI::drawAddMenu(objectTypes &objects)
 
     // register GUI elements
 
-    ImGui::Text("MODELS:");
+    ImGui::Text("BASIC:");
 
     if(ImGui::Selectable("- CUBE"))
     {
@@ -90,8 +115,8 @@ void GUI::drawAddMenu(objectTypes &objects)
             model
             (
                 "new object",
-                "assets/models/cube.obj",
-                "assets/textures/notexture.png",
+                "assets/models/engine/cube.obj",
+                "assets/textures/engine/none.png",
                 glm::vec3(0.0f),
                 glm::vec3(0.0f),
                 glm::vec3(1.0f)
@@ -102,7 +127,45 @@ void GUI::drawAddMenu(objectTypes &objects)
         openTerrainMenu = false;
     }
 
-    ImGui::Text("TERRAIN: ");
+    /*if(ImGui::Selectable("- SPHERE"))
+    {
+        objects.models.push_back
+        (
+            model
+            (
+                "new object",
+                "assets/models/engine/sphere.obj",
+                "assets/textures/engine/none.png",
+                glm::vec3(0.0f),
+                glm::vec3(0.0f),
+                glm::vec3(1.0f)
+            )
+        );
+
+        openAddMenu = false;
+        openTerrainMenu = false;
+    }*/
+
+    /*if(ImGui::Selectable("- CYLINDER"))
+    {
+        objects.models.push_back
+        (
+            model
+            (
+                "new object",
+                "assets/models/engine/cylinder.obj",
+                "assets/textures/engine/none.png",
+                glm::vec3(0.0f),
+                glm::vec3(0.0f),
+                glm::vec3(1.0f)
+            )
+        );
+
+        openAddMenu = false;
+        openTerrainMenu = false;
+    }*/
+
+    ImGui::Text("MISC: ");
 
     if(ImGui::Selectable("- TERRAIN"))
     {
@@ -166,7 +229,7 @@ void GUI::drawPropertiesMenu(objectTypes& objects)
 
     // register GUI elements
 
-    if(selectedObject != -1)
+    if(selectedObject != -1 || deselectBuffer)
     {
         // name
         std::string nameInput = objects.models[selectedObject].name;
@@ -203,6 +266,12 @@ void GUI::drawPropertiesMenu(objectTypes& objects)
         {
             objects.models[selectedObject].scale = scaleInput;
         }
+
+        if(deselectBuffer)
+        {
+            deselectBuffer = false;
+            selectedObject = -1;
+        }
     }
 
     ImGui::End();
@@ -220,7 +289,7 @@ void GUI::generateTerrain(objectTypes& objects, terrainParams params)
             "terrain",
             ter.getVertices(),
             ter.getIndices(),
-            "assets/textures/grass.jpg",
+            "assets/textures/engine/none.png",
             glm::vec3(0.0f),
             glm::vec3(0.0f),
             glm::vec3(1.0f)

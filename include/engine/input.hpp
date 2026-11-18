@@ -27,7 +27,7 @@ private:
 
     glm::vec2 lastMousePos;
 
-    bool keyInitPress = true;
-    bool mouseButtonInitPress = true;
+    bool keyInitPress[GLFW_KEY_LAST + 1] = {};
+    bool mouseButtonInitPress[GLFW_MOUSE_BUTTON_LAST + 1] = {};
 
 };

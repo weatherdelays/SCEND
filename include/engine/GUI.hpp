@@ -7,6 +7,7 @@
 #include "utils.hpp"
 
 #include "imgui.h"
+#include "imgui_internal.h"
 #include "backends/imgui_impl_glfw.h"
 #include "backends/imgui_impl_opengl3.h"
 #include "misc/cpp/imgui_stdlib.h"
@@ -25,7 +26,7 @@ public:
     void newFrame();
     void render();
 
-    void drawObjectsMenu(objectTypes& objects, input& inpt);
+    void drawObjectsMenu(objectTypes& objects, shader& s, input& inpt);
     void drawAddMenu(objectTypes& objects);
     void drawTerrainMenu(objectTypes& objects);
     void drawPropertiesMenu(objectTypes& objects);
@@ -38,6 +39,7 @@ private:
     float screenSizeY = 0;
 
     int selectedObject = -1;
+    float selectTime = 0.0f;
 
     terrainParams defaultParams =
     {
@@ -52,4 +54,8 @@ private:
 
     bool openAddMenu = false;
     bool openTerrainMenu = false;
+
+    // gives a single frame of buffer when deselcting an object
+    // allowing ImGui to update the values instead of ignoring them
+    bool deselectBuffer = false;
 };

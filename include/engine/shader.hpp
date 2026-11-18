@@ -13,6 +13,7 @@ public:
 
     // shader uniform functions
     void setInt(const char* uniform, int value);
+    void setFloat(const char* uniform, float value);
     void setMat4(const char* uniform, glm::mat4 value);
 
 private:

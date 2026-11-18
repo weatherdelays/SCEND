@@ -9,14 +9,14 @@ bool input::keyPress(int key)
 {
     bool isPressed = isKeyPressed(key);
 
-    if (isPressed && keyInitPress)
+    if (isPressed && keyInitPress[key])
     {
-        keyInitPress = false;
+        keyInitPress[key] = false;
         return true;
     }
-    else if(!isPressed)
+    else if (!isPressed)
     {
-        keyInitPress = true;
+        keyInitPress[key] = true;
     }
 
     return false;
@@ -26,14 +26,14 @@ bool input::mouseButtonPress(int button)
 {
     bool isPressed = isMouseButtonPressed(button);
 
-    if (isPressed && mouseButtonInitPress)
+    if (isPressed && mouseButtonInitPress[button])
     {
-        mouseButtonInitPress = false;
+        mouseButtonInitPress[button] = false;
         return true;
     }
-    else if(!isPressed)
+    else if (!isPressed)
     {
-        mouseButtonInitPress = true;
+        mouseButtonInitPress[button] = true;
     }
 
     return false;

@@ -42,6 +42,12 @@ void shader::setInt(const char* uniform, int value)
     glUniform1i(uniformLocation, value);
 }
 
+void shader::setFloat(const char* uniform, float value)
+{
+    GLuint uniformLocation = glGetUniformLocation(program, uniform);
+    glUniform1f(uniformLocation, value);
+}
+
 void shader::setMat4(const char *uniform, glm::mat4 value)
 {
     GLuint uniformLocation = glGetUniformLocation(program, uniform);
