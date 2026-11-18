@@ -7,6 +7,12 @@
 #include "assimp/postprocess.h"
 #include "assimp/scene.h"
 
+enum objectType
+{
+    MODEL   = 0,
+    TERRAIN = 1,
+};
+
 class model
 {
 public:
@@ -15,6 +21,7 @@ public:
     model
     (
         std::string name,
+        objectType type,
         std::vector<vertex>& vertices,
         std::vector<unsigned int>& indices,
         std::string texturePath,
@@ -27,6 +34,7 @@ public:
     model
     (
         std::string name,
+        objectType type,
         std::string modelPath,
         std::string texturePath,
         glm::vec3 position,
@@ -39,7 +47,22 @@ public:
     glm::vec3   rotation;
     glm::vec3   scale;
 
+    objectType type;
+
     void draw(shader& s);
+
+    void regenerateModel
+    (
+        std::vector<vertex>& vertices,
+        std::vector<unsigned int>& indices,
+        std::string texturePath
+    );
+
+    void regenerateModel
+    (
+        std::string modelPath,
+        std::string texturePath
+    );
 
 private:
 

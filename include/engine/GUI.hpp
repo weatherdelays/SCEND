@@ -51,6 +51,7 @@ private:
     };
 
     void generateTerrain(objectTypes& objects, terrainParams params);
+    void drawObjectTypeProperties(model& m);
 
     bool openAddMenu = false;
     bool openTerrainMenu = false;

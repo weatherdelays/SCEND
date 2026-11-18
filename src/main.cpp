@@ -34,12 +34,10 @@ int main()
     (
         model
         (
-            "test cube",
+            "test cube", MODEL,
             "assets/models/engine/cube.obj",
             "assets/textures/panting.png",
-            glm::vec3(0.0f),
-            glm::vec3(0.0f),
-            glm::vec3(1.0f)
+            glm::vec3(0.0f), glm::vec3(0.0f), glm::vec3(1.0f)
         )
     );
 

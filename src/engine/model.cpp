@@ -3,6 +3,7 @@
 model::model
 (
     std::string name,
+    objectType type,
     std::vector<vertex>& vertices,
     std::vector<unsigned int>& indices,
     std::string texturePath,
@@ -16,6 +17,8 @@ model::model
     this->rotation = rotation;
     this->scale = scale;
 
+    this->type = type;
+
     meshes.push_back(mesh(vertices, indices));
     textures.push_back(texture(texturePath, 0));
 }
@@ -23,6 +26,7 @@ model::model
 model::model
 (
     std::string name,
+    objectType type,
     std::string modelPath,
     std::string texturePath,
     glm::vec3 position,
@@ -34,6 +38,8 @@ model::model
     this->position = position;
     this->rotation = rotation;
     this->scale = scale;
+
+    this->type = type;
 
     meshes = loadModel(modelPath);
     textures.push_back(texture(texturePath, 0));
@@ -58,6 +64,26 @@ void model::draw(shader& s)
     {
         m.draw(s);
     }
+}
+
+void model::regenerateModel(std::vector<vertex>& vertices, std::vector<unsigned int>& indices, std::string texturePath)
+{
+    meshes.clear();
+    meshes.shrink_to_fit();
+
+    // clear and update textures here
+
+    meshes.push_back(mesh(vertices, indices));
+}
+
+void model::regenerateModel(std::string modelPath, std::string texturePath)
+{
+    meshes.clear();
+    meshes.shrink_to_fit();
+
+    // clear and update textures here
+
+    meshes = loadModel(modelPath);
 }
 
 std::vector<mesh> model::loadModel(std::string path)

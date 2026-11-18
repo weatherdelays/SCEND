@@ -94,11 +94,11 @@ void GUI::drawObjectsMenu(objectTypes& objects, shader& s, input& inpt)
     ImGui::End();
 }
 
-void GUI::drawAddMenu(objectTypes &objects)
+void GUI::drawAddMenu(objectTypes& objects)
 {
     // set window position and size
-    ImVec2 windowPos  = ImVec2(screenSizeX - (screenSizeX / 3) - (screenSizeX / 10), 0.0f);
-    ImVec2 windowSize = ImVec2(screenSizeX / 10, (screenSizeY / 4) + (screenSizeY / 6) + 5);
+    ImVec2 windowPos  = ImVec2(screenSizeX - (screenSizeX / 3) - (screenSizeX / 8), 0.0f);
+    ImVec2 windowSize = ImVec2(screenSizeX / 8, 0.0f);
     ImGui::SetNextWindowPos(windowPos, ImGuiCond_Always);
     ImGui::SetNextWindowSize(windowSize, ImGuiCond_Always);
 
@@ -114,12 +114,10 @@ void GUI::drawAddMenu(objectTypes &objects)
         (
             model
             (
-                "new object",
+                "new cube", MODEL,
                 "assets/models/engine/cube.obj",
                 "assets/textures/engine/none.png",
-                glm::vec3(0.0f),
-                glm::vec3(0.0f),
-                glm::vec3(1.0f)
+                glm::vec3(0.0f), glm::vec3(0.0f), glm::vec3(1.0f)
             )
         );
 
@@ -127,45 +125,7 @@ void GUI::drawAddMenu(objectTypes &objects)
         openTerrainMenu = false;
     }
 
-    /*if(ImGui::Selectable("- SPHERE"))
-    {
-        objects.models.push_back
-        (
-            model
-            (
-                "new object",
-                "assets/models/engine/sphere.obj",
-                "assets/textures/engine/none.png",
-                glm::vec3(0.0f),
-                glm::vec3(0.0f),
-                glm::vec3(1.0f)
-            )
-        );
-
-        openAddMenu = false;
-        openTerrainMenu = false;
-    }*/
-
-    /*if(ImGui::Selectable("- CYLINDER"))
-    {
-        objects.models.push_back
-        (
-            model
-            (
-                "new object",
-                "assets/models/engine/cylinder.obj",
-                "assets/textures/engine/none.png",
-                glm::vec3(0.0f),
-                glm::vec3(0.0f),
-                glm::vec3(1.0f)
-            )
-        );
-
-        openAddMenu = false;
-        openTerrainMenu = false;
-    }*/
-
-    ImGui::Text("MISC: ");
+    ImGui::Text("MISC:");
 
     if(ImGui::Selectable("- TERRAIN"))
     {
@@ -180,11 +140,11 @@ void GUI::drawTerrainMenu(objectTypes &objects)
 {
     // set window position and size
     ImVec2 windowPos  = ImVec2(screenSizeX - (screenSizeX / 3) - (screenSizeX / 8), 0.0f);
-    ImVec2 windowSize = ImVec2(screenSizeX / 8, (screenSizeY / 4) + (screenSizeY / 6) + 5);
+    ImVec2 windowSize = ImVec2(screenSizeX / 8, 0.0f);
     ImGui::SetNextWindowPos(windowPos, ImGuiCond_Always);
     ImGui::SetNextWindowSize(windowSize, ImGuiCond_Always);
 
-    ImGui::Begin("TERRAIN", false, windowFlags);
+    ImGui::Begin("NEW TERRAIN", false, windowFlags);
 
     static terrainParams inputParams = defaultParams;
 
@@ -203,9 +163,6 @@ void GUI::drawTerrainMenu(objectTypes &objects)
     ImGui::Text("NOISE SCALE");
     ImGui::InputFloat("##NOISESCALE", &inputParams.noiseScale);
 
-    ImGui::NewLine();
-    ImGui::NewLine();
-
     if(ImGui::Button("GENERATE", ImVec2(-1.0f, 50.0f)))
     {
         openTerrainMenu = false;
@@ -221,7 +178,7 @@ void GUI::drawPropertiesMenu(objectTypes& objects)
 {
     // set window position and size
     ImVec2 windowPos  = ImVec2(screenSizeX - (screenSizeX / 3), screenSizeY / 4);
-    ImVec2 windowSize = ImVec2(screenSizeX / 3, (screenSizeY / 6) + 5);
+    ImVec2 windowSize = ImVec2(screenSizeX / 3, 0.0f);
     ImGui::SetNextWindowPos(windowPos, ImGuiCond_Always);
     ImGui::SetNextWindowSize(windowSize, ImGuiCond_Always);
 
@@ -231,41 +188,46 @@ void GUI::drawPropertiesMenu(objectTypes& objects)
 
     if(selectedObject != -1 || deselectBuffer)
     {
+        model& selected = objects.models[selectedObject];
+
         // name
-        std::string nameInput = objects.models[selectedObject].name;
+        std::string nameInput = selected.name;
 
         ImGui::InputText("NAME", &nameInput);
         if(ImGui::IsItemDeactivated() && nameInput != "")
         {
-            objects.models[selectedObject].name = nameInput;
+            selected.name = nameInput;
         }
 
         // position
-        glm::vec3 posInput = objects.models[selectedObject].position;
+        glm::vec3 posInput = selected.position;
 
         ImGui::InputFloat3("POSITION", &posInput.x);
         if(ImGui::IsItemDeactivated())
         {
-            objects.models[selectedObject].position = posInput;
+            selected.position = posInput;
         }
 
         // rotation
-        glm::vec3 rotInput = objects.models[selectedObject].rotation;
+        glm::vec3 rotInput = selected.rotation;
 
         ImGui::InputFloat3("ROTATION", &rotInput.x);
         if(ImGui::IsItemDeactivated())
         {
-            objects.models[selectedObject].rotation = rotInput;
+            selected.rotation = rotInput;
         }
 
         // scale
-        glm::vec3 scaleInput = objects.models[selectedObject].scale;
+        glm::vec3 scaleInput = selected.scale;
 
         ImGui::InputFloat3("SCALE", &scaleInput.x);
         if(ImGui::IsItemDeactivated())
         {
-            objects.models[selectedObject].scale = scaleInput;
+            selected.scale = scaleInput;
         }
+
+        // draw type specific properties
+        drawObjectTypeProperties(selected);
 
         if(deselectBuffer)
         {
@@ -286,13 +248,47 @@ void GUI::generateTerrain(objectTypes& objects, terrainParams params)
     (
         model
         (
-            "terrain",
-            ter.getVertices(),
-            ter.getIndices(),
+            "new terrain", TERRAIN,
+            ter.getVertices(), ter.getIndices(),
             "assets/textures/engine/none.png",
-            glm::vec3(0.0f),
-            glm::vec3(0.0f),
-            glm::vec3(1.0f)
+            glm::vec3(0.0f), glm::vec3(0.0f), glm::vec3(1.0f)
         )
     );
+
+    ter.cleanup();
+}
+
+void GUI::drawObjectTypeProperties(model& m)
+{
+    objectType type = m.type;
+
+    if(type == MODEL)
+    {
+
+    }
+
+    if(type == TERRAIN)
+    {
+        static terrainParams inputParams = defaultParams;
+
+        ImGui::NewLine();
+
+        ImGui::Text("TERRAIN PROPERTIES:");
+
+        ImGui::InputInt("RES (X)", &inputParams.resX, 0, 0);
+        ImGui::InputInt("RES (Y)", &inputParams.resY, 0, 0);
+        ImGui::InputFloat("VERT DISTANCE", &inputParams.vertDistance);
+        ImGui::InputFloat("HEIGHT SCALE", &inputParams.heightScale);
+        ImGui::InputFloat("NOISE SCALE", &inputParams.noiseScale);
+
+        if(ImGui::Button("REGENERATE", ImVec2(-1.0f, 50.0f)))
+        {
+            terrain ter;
+            ter.generate(inputParams);
+
+            m.regenerateModel(ter.getVertices(), ter.getIndices(), "assets/textures/engine/none.png");
+
+            ter.cleanup();
+        }
+    }
 }
