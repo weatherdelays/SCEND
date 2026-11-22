@@ -1,6 +1,6 @@
-#include "engine/GUI.hpp"
+#include "engine/interface.hpp"
 
-void GUI::init(window& wndw)
+void interface::init(window& wndw)
 {
     screenSizeX = (float)wndw.width;
     screenSizeY = (float)wndw.height;
@@ -17,21 +17,25 @@ void GUI::init(window& wndw)
     ImGui_ImplOpenGL3_Init("#version 460");
 }
 
-void GUI::newFrame()
+void interface::newFrame()
 {
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 }
 
-void GUI::render()
+void interface::render()
 {
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
 
-void GUI::drawObjectsMenu(objectTypes& objects, shader& s, input& inpt)
+void interface::drawObjectsMenu(objects& objs, shader& s, input& inpt)
 {
+    // later: use std::vector<std::variant<_>> to store a reference to every object
+    // to allow for objects to be placed anywhere in the objects list instead of
+    // an object by object basis (if that makes sense)
+
     ImGui::SetNextWindowPos(ImVec2(screenSizeX - (screenSizeX / 3), 0.0f), ImGuiCond_Always);
     ImGui::SetNextWindowSize(ImVec2(screenSizeX / 3, screenSizeY / 4), ImGuiCond_Always);
 
@@ -41,15 +45,32 @@ void GUI::drawObjectsMenu(objectTypes& objects, shader& s, input& inpt)
 
     if(ImGui::BeginListBox("##OBJECTS", ImVec2(-1.0f, 160.0f)))
     {
-        for(unsigned int i = 0; i < objects.models.size(); i++)
+        int offset = 0;
+
+        for(unsigned int i = 0; i < objs.models.size(); i++)
         {
             bool isSelected = (i == selectedObject);
 
-            std::string objID = objects.models[i].name + "##" + std::to_string(i);
+            std::string objID = objs.models[i].props.name + "##" + std::to_string(i);
             if(ImGui::Selectable(objID.c_str(), isSelected))
             {
                 selectTime = static_cast<float>(glfwGetTime());
                 selectedObject = i;
+            }
+        }
+
+        offset += objs.models.size();
+
+        for(unsigned int i = 0; i< objs.terrains.size(); i++)
+        {
+            bool isSelected = ((i + offset) == selectedObject);
+
+            std::string objID = objs.terrains[i].props.name + "##" + std::to_string(i + offset);
+            if(ImGui::Selectable(objID.c_str(), isSelected))
+            {
+                selectTime = static_cast<float>(glfwGetTime());
+                selectedObject = i + offset;
+                initParams = objs.terrains[i].currentParams;
             }
         }
 
@@ -64,7 +85,14 @@ void GUI::drawObjectsMenu(objectTypes& objects, shader& s, input& inpt)
         // delete the selected object when pressing the delete key
         if(inpt.keyPress(GLFW_KEY_DELETE) && selectedObject != -1)
         {
-            objects.models.erase(objects.models.begin() + selectedObject);
+            if(selectedObject < static_cast<int>(objs.models.size()))
+            {
+                objs.models.erase(objs.models.begin() + selectedObject);
+            }
+            else
+            {
+                objs.terrains.erase(objs.terrains.begin() + (selectedObject - objs.models.size()));
+            }
             selectedObject = -1;
         }
     }
@@ -75,26 +103,38 @@ void GUI::drawObjectsMenu(objectTypes& objects, shader& s, input& inpt)
         else { openAddMenu = true; }
     }
 
-    if(selectedObject != -1) { drawPropertiesMenu(objects); }
+    if(selectedObject != -1) { drawPropertiesMenu(objs); }
 
-    if(openAddMenu) { drawAddMenu(objects); }
-    else if(openTerrainMenu) { drawTerrainMenu(objects); }
+    if(openAddMenu) { drawAddMenu(objs); }
+    else if(openTerrainMenu) { drawTerrainMenu(objs); }
 
     s.setFloat("selectTime", selectTime);
 
     // draw objects
-    for(unsigned int i = 0; i < objects.models.size(); i++)
+    int offset = 0;
+
+    for(unsigned int i = 0; i < objs.models.size(); i++)
     {
         if(i == selectedObject) { s.setInt("isSelected", true); }
         else { s.setInt("isSelected", false); }
         
-        objects.models[i].draw(s);
+        objs.models[i].draw(s);
+    }
+
+    offset += objs.models.size();
+
+    for(unsigned int i = 0; i < objs.terrains.size(); i++)
+    {
+        if((i + offset) == selectedObject) { s.setInt("isSelected", true); }
+        else { s.setInt("isSelected", false); }
+
+        objs.terrains[i].draw(s);
     }
 
     ImGui::End();
 }
 
-void GUI::drawAddMenu(objectTypes& objects)
+void interface::drawAddMenu(objects& objs)
 {
     // set window position and size
     ImVec2 windowPos  = ImVec2(screenSizeX - (screenSizeX / 3) - (screenSizeX / 8), 0.0f);
@@ -110,16 +150,18 @@ void GUI::drawAddMenu(objectTypes& objects)
 
     if(ImGui::Selectable("- CUBE"))
     {
-        objects.models.push_back
+        objs.models.push_back
         (
             model
             (
-                "new cube", MODEL,
+                "new cube",
                 "assets/models/engine/cube.obj",
                 "assets/textures/engine/none.png",
                 glm::vec3(0.0f), glm::vec3(0.0f), glm::vec3(1.0f)
             )
         );
+
+        selectedObject = static_cast<int>(objs.models.size() - 1);
 
         openAddMenu = false;
         openTerrainMenu = false;
@@ -131,12 +173,13 @@ void GUI::drawAddMenu(objectTypes& objects)
     {
         openAddMenu = false;
         openTerrainMenu = true;
+        inputParams = defaultParams;
     }
 
     ImGui::End();
 }
 
-void GUI::drawTerrainMenu(objectTypes &objects)
+void interface::drawTerrainMenu(objects& objs)
 {
     // set window position and size
     ImVec2 windowPos  = ImVec2(screenSizeX - (screenSizeX / 3) - (screenSizeX / 8), 0.0f);
@@ -145,8 +188,6 @@ void GUI::drawTerrainMenu(objectTypes &objects)
     ImGui::SetNextWindowSize(windowSize, ImGuiCond_Always);
 
     ImGui::Begin("NEW TERRAIN", false, windowFlags);
-
-    static terrainParams inputParams = defaultParams;
 
     // register GUI elements
 
@@ -165,8 +206,22 @@ void GUI::drawTerrainMenu(objectTypes &objects)
 
     if(ImGui::Button("GENERATE", ImVec2(-1.0f, 50.0f)))
     {
+        objs.terrains.push_back
+        (
+            terrain
+            (
+                "new terrain",
+                inputParams,
+                "assets/textures/engine/none.png",
+                glm::vec3(0.0f), glm::vec3(0.0f), glm::vec3(1.0f)
+            )
+        );
+
+        selectedObject = static_cast<int>(objs.terrains.size() - 1 + objs.models.size());
+
+        initParams = inputParams;
+
         openTerrainMenu = false;
-        generateTerrain(objects, inputParams);
     }
 
     ImGui::PopItemWidth();
@@ -174,7 +229,7 @@ void GUI::drawTerrainMenu(objectTypes &objects)
     ImGui::End();
 }
 
-void GUI::drawPropertiesMenu(objectTypes& objects)
+void interface::drawPropertiesMenu(objects& objs)
 {
     // set window position and size
     ImVec2 windowPos  = ImVec2(screenSizeX - (screenSizeX / 3), screenSizeY / 4);
@@ -187,47 +242,56 @@ void GUI::drawPropertiesMenu(objectTypes& objects)
     // register GUI elements
 
     if(selectedObject != -1 || deselectBuffer)
-    {
-        model& selected = objects.models[selectedObject];
+    {   
+        universalProperties* selectedProps;
 
+        if(selectedObject < static_cast<int>(objs.models.size()))
+        {
+            selectedProps = &objs.models[selectedObject].props;
+        }
+        else
+        {
+            selectedProps = &objs.terrains[selectedObject - objs.models.size()].props;
+        }
+        
         // name
-        std::string nameInput = selected.name;
+        std::string nameInput = selectedProps->name;
 
         ImGui::InputText("NAME", &nameInput);
         if(ImGui::IsItemDeactivated() && nameInput != "")
         {
-            selected.name = nameInput;
+            selectedProps->name = nameInput;
         }
 
         // position
-        glm::vec3 posInput = selected.position;
+        glm::vec3 posInput = selectedProps->position;
 
         ImGui::InputFloat3("POSITION", &posInput.x);
         if(ImGui::IsItemDeactivated())
         {
-            selected.position = posInput;
+            selectedProps->position = posInput;
         }
 
         // rotation
-        glm::vec3 rotInput = selected.rotation;
+        glm::vec3 rotInput = selectedProps->rotation;
 
         ImGui::InputFloat3("ROTATION", &rotInput.x);
         if(ImGui::IsItemDeactivated())
         {
-            selected.rotation = rotInput;
+            selectedProps->rotation = rotInput;
         }
 
         // scale
-        glm::vec3 scaleInput = selected.scale;
+        glm::vec3 scaleInput = selectedProps->scale;
 
         ImGui::InputFloat3("SCALE", &scaleInput.x);
         if(ImGui::IsItemDeactivated())
         {
-            selected.scale = scaleInput;
+            selectedProps->scale = scaleInput;
         }
 
         // draw type specific properties
-        drawObjectTypeProperties(selected);
+        drawObjectTypeProperties(objs, selectedProps->type);
 
         if(deselectBuffer)
         {
@@ -239,29 +303,8 @@ void GUI::drawPropertiesMenu(objectTypes& objects)
     ImGui::End();
 }
 
-void GUI::generateTerrain(objectTypes& objects, terrainParams params)
+void interface::drawObjectTypeProperties(objects& objs, objectTypes type)
 {
-    terrain ter;
-    ter.generate(params);
-
-    objects.models.push_back
-    (
-        model
-        (
-            "new terrain", TERRAIN,
-            ter.getVertices(), ter.getIndices(),
-            "assets/textures/engine/none.png",
-            glm::vec3(0.0f), glm::vec3(0.0f), glm::vec3(1.0f)
-        )
-    );
-
-    ter.cleanup();
-}
-
-void GUI::drawObjectTypeProperties(model& m)
-{
-    objectType type = m.type;
-
     if(type == MODEL)
     {
 
@@ -269,26 +312,22 @@ void GUI::drawObjectTypeProperties(model& m)
 
     if(type == TERRAIN)
     {
-        static terrainParams inputParams = defaultParams;
+        terrain& ter = objs.terrains[selectedObject - objs.models.size()];
 
         ImGui::NewLine();
 
         ImGui::Text("TERRAIN PROPERTIES:");
 
-        ImGui::InputInt("RES (X)", &inputParams.resX, 0, 0);
-        ImGui::InputInt("RES (Y)", &inputParams.resY, 0, 0);
-        ImGui::InputFloat("VERT DISTANCE", &inputParams.vertDistance);
-        ImGui::InputFloat("HEIGHT SCALE", &inputParams.heightScale);
-        ImGui::InputFloat("NOISE SCALE", &inputParams.noiseScale);
+        ImGui::InputInt("RES (X)", &initParams.resX, 0, 0);
+        ImGui::InputInt("RES (Y)", &initParams.resY, 0, 0);
+        ImGui::InputFloat("VERT DISTANCE", &initParams.vertDistance);
+        ImGui::InputFloat("HEIGHT SCALE", &initParams.heightScale);
+        ImGui::InputFloat("NOISE SCALE", &initParams.noiseScale);
 
         if(ImGui::Button("REGENERATE", ImVec2(-1.0f, 50.0f)))
         {
-            terrain ter;
-            ter.generate(inputParams);
-
-            m.regenerateModel(ter.getVertices(), ter.getIndices(), "assets/textures/engine/none.png");
-
-            ter.cleanup();
+            ter.currentParams = initParams;
+            ter.generate(initParams);
         }
     }
 }

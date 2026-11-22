@@ -1,16 +1,41 @@
 #include "engine/terrain.hpp"
 
+terrain::terrain
+(
+    std::string name,
+    terrainParams params,
+    std::string texturePath,
+    glm::vec3 position,
+    glm::vec3 rotation,
+    glm::vec3 scale
+)
+{
+    props.type = TERRAIN;
+    props.name = name;
+    props.position = position;
+    props.rotation = rotation;
+    props.scale = scale;
+
+    currentParams = params;
+
+    t.emplace(texturePath, 0);
+    generate(params);
+}
+
 void terrain::generate(terrainParams params)
 {
-    vertices.clear();
-    indices.clear();
+    init = true;
+    
+    std::vector<vertex> vertices;
+    std::vector<unsigned int> indices;
 
     // create vertices and indices
     for(int i = 0; i < params.resY; i++)
     {
         for(int j = 0; j < params.resX; j++)
         {
-            // vertices
+            // VERTICES //
+
             vertex vert;
 
             // position
@@ -30,7 +55,8 @@ void terrain::generate(terrainParams params)
 
             vertices.push_back(vert);
 
-            // indices
+            // INDICES //
+
             if (i < params.resY - 1 && j < params.resX - 1)
             {
                 unsigned int topLeft = i * params.resX + j;
@@ -50,17 +76,30 @@ void terrain::generate(terrainParams params)
             }
         }
     }
+
+    m.emplace(vertices, indices);
 }
 
-void terrain::cleanup()
+void terrain::draw(shader &s)
 {
-    vertices.clear();
-    indices.clear();
+    if(init)
+    {
+        init = false;
+        m->init();
+    }
 
-    vertices.shrink_to_fit();
-    indices.shrink_to_fit();
+    glm::mat4 modelMatrix = glm::mat4(1.0f);
+    modelMatrix = glm::translate(modelMatrix, props.position);
+    modelMatrix = glm::rotate(modelMatrix, glm::radians(props.rotation.x), glm::vec3(1.0f, 0.0f, 0.0f));
+    modelMatrix = glm::rotate(modelMatrix, glm::radians(props.rotation.y), glm::vec3(0.0f, 1.0f, 0.0f));
+    modelMatrix = glm::rotate(modelMatrix, glm::radians(props.rotation.z), glm::vec3(0.0f, 0.0f, 1.0f));
+    modelMatrix = glm::scale(modelMatrix, props.scale);
+
+    s.setMat4("model", modelMatrix);
+
+    // this will iterate with the meshes once model loading is added
+    t->bind();
+    s.setInt("tex0", 0);
+
+    m->draw(s);
 }
-
-std::vector<vertex> terrain::getVertices() { return vertices; }
-
-std::vector<unsigned int> terrain::getIndices() { return indices; }

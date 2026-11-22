@@ -1,6 +1,12 @@
 #include "engine/mesh.hpp"
 
-mesh::mesh(std::vector<vertex> vertices, std::vector<unsigned int> indices)
+mesh::mesh(std::vector<vertex>& vertices, std::vector<unsigned int>& indices)
+{
+    this->vertices = vertices;
+    this->indices = indices;
+}
+
+void mesh::init()
 {
     vao.init();
     vbo.init(vertices, vertices.size() * sizeof(vertex));
@@ -19,4 +25,11 @@ void mesh::draw(shader& s)
     vao.bind();
 
     glDrawElements(GL_TRIANGLES, indexCount, GL_UNSIGNED_INT, 0);
+}
+
+mesh::~mesh()
+{
+    vao.cleanup();
+    vbo.cleanup();
+    ebo.cleanup();
 }

@@ -1,15 +1,16 @@
 #define STB_IMAGE_IMPLEMENTATION
 
 #include "engine/camera.hpp"
-#include "engine/GUI.hpp"
+#include "engine/interface.hpp"
 
 // screen size
 int x = 1440;
 int y = 1080;
 
 std::vector<model> models {};
+std::vector<terrain> terrains {};
 
-objectTypes objects { models };
+objects objs { models, terrains };
 
 int main()
 {
@@ -27,14 +28,14 @@ int main()
     input inpt;
     inpt.init(wndw);
 
-    GUI gui;
-    gui.init(wndw);
+    interface ui;
+    ui.init(wndw);
 
     models.push_back
     (
         model
         (
-            "test cube", MODEL,
+            "test cube",
             "assets/models/engine/cube.obj",
             "assets/textures/panting.png",
             glm::vec3(0.0f), glm::vec3(0.0f), glm::vec3(1.0f)
@@ -50,9 +51,9 @@ int main()
 
         defaultShader.setFloat("time", static_cast<float>(glfwGetTime()));
 
-        gui.newFrame();
-        gui.drawObjectsMenu(objects, defaultShader, inpt);
-        gui.render();
+        ui.newFrame();
+        ui.drawObjectsMenu(objs, defaultShader, inpt);
+        ui.render();
 
         wndw.swapBuffers();
         glfwPollEvents();

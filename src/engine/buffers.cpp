@@ -1,6 +1,6 @@
 #include "engine/buffers.hpp"
 
-void EBO::init(std::vector<unsigned int> indices, size_t size)
+void EBO::init(std::vector<unsigned int>& indices, size_t size)
 {
     glGenBuffers(1, &ID);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ID);
@@ -11,6 +11,12 @@ void EBO::init(std::vector<unsigned int> indices, size_t size)
 void EBO::bind() { glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ID); }
 
 void EBO::unbind() { glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0); }
+
+void EBO::cleanup()
+{
+    glDeleteBuffers(1, &ID);
+    ID = 0;
+}
 
 //////////////////////////////////////////
 
@@ -25,6 +31,12 @@ void VBO::init(std::vector<vertex>& vertices, size_t size)
 void VBO::bind() { glBindBuffer(GL_ARRAY_BUFFER, ID); }
 
 void VBO::unbind() { glBindBuffer(GL_ARRAY_BUFFER, 0); }
+
+void VBO::cleanup()
+{
+    glDeleteBuffers(1, &ID);
+    ID = 0;
+}
 
 //////////////////////////////////////////
 
@@ -51,4 +63,10 @@ void VAO::setAttrib(int index, int size, GLsizei stride, const void* offset)
 
     glVertexAttribPointer(index, size, GL_FLOAT, GL_FALSE, stride, offset);
     glEnableVertexAttribArray(index);
+}
+
+void VAO::cleanup()
+{
+    glDeleteVertexArrays(1, &ID);
+    ID = 0;
 }

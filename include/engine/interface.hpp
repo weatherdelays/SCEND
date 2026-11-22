@@ -12,12 +12,13 @@
 #include "backends/imgui_impl_opengl3.h"
 #include "misc/cpp/imgui_stdlib.h"
 
-struct objectTypes
+struct objects
 {
     std::vector<model>& models;
+    std::vector<terrain>& terrains;
 };
 
-class GUI
+class interface
 {
 public:
 
@@ -26,10 +27,10 @@ public:
     void newFrame();
     void render();
 
-    void drawObjectsMenu(objectTypes& objects, shader& s, input& inpt);
-    void drawAddMenu(objectTypes& objects);
-    void drawTerrainMenu(objectTypes& objects);
-    void drawPropertiesMenu(objectTypes& objects);
+    void drawObjectsMenu(objects& objs, shader& s, input& inpt);
+    void drawAddMenu(objects& objs);
+    void drawTerrainMenu(objects& objs);
+    void drawPropertiesMenu(objects& objs);
 
 private:
 
@@ -50,13 +51,16 @@ private:
         0.5f    // noiseScale
     };
 
-    void generateTerrain(objectTypes& objects, terrainParams params);
-    void drawObjectTypeProperties(model& m);
+    terrainParams inputParams;
+
+    terrainParams initParams; // used for 
+
+    void drawObjectTypeProperties(objects& objs, objectTypes type);
 
     bool openAddMenu = false;
     bool openTerrainMenu = false;
 
-    // gives a single frame of buffer when deselcting an object
+    // gives a single frame buffer when deselcting an object
     // allowing ImGui to update the values instead of ignoring them
     bool deselectBuffer = false;
 };

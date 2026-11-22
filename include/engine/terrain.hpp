@@ -13,21 +13,33 @@ struct terrainParams
     float noiseScale;
 };
 
-
 class terrain
 {
 public:
 
+    terrain
+    (
+        std::string name,
+        terrainParams params,
+        std::string texturePath,
+        glm::vec3 position,
+        glm::vec3 rotation,
+        glm::vec3 scale
+    );
+
     void generate(terrainParams params);
 
-    void cleanup();
+    void draw(shader& s);
 
-    std::vector<vertex> getVertices();
-    std::vector<unsigned int> getIndices();
+    universalProperties props;
+
+    terrainParams currentParams;
 
 private:
-    
-    std::vector<vertex> vertices;
-    std::vector<unsigned int> indices;
+
+    bool init = true;
+
+    std::optional<mesh> m;
+    std::optional<texture> t;
 
 };

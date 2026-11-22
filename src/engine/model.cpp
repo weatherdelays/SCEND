@@ -3,30 +3,6 @@
 model::model
 (
     std::string name,
-    objectType type,
-    std::vector<vertex>& vertices,
-    std::vector<unsigned int>& indices,
-    std::string texturePath,
-    glm::vec3 position,
-    glm::vec3 rotation,
-    glm::vec3 scale
-)
-{
-    this->name = name;
-    this->position = position;
-    this->rotation = rotation;
-    this->scale = scale;
-
-    this->type = type;
-
-    meshes.push_back(mesh(vertices, indices));
-    textures.push_back(texture(texturePath, 0));
-}
-
-model::model
-(
-    std::string name,
-    objectType type,
     std::string modelPath,
     std::string texturePath,
     glm::vec3 position,
@@ -34,30 +10,37 @@ model::model
     glm::vec3 scale
 )
 {
-    this->name = name;
-    this->position = position;
-    this->rotation = rotation;
-    this->scale = scale;
+    props.type = MODEL;
+    props.name = name;
+    props.position = position;
+    props.rotation = rotation;
+    props.scale = scale;
 
-    this->type = type;
-
-    meshes = loadModel(modelPath);
-    textures.push_back(texture(texturePath, 0));
+    loadNew(modelPath, texturePath);
 }
 
 void model::draw(shader& s)
 {
+    if(init)
+    {
+        init = false;
+        for(mesh& m : meshes)
+        {
+            m.init();
+        }
+    }
+
     glm::mat4 modelMatrix = glm::mat4(1.0f);
-    modelMatrix = glm::translate(modelMatrix, position);
-    modelMatrix = glm::rotate(modelMatrix, glm::radians(rotation.x), glm::vec3(1.0f, 0.0f, 0.0f));
-    modelMatrix = glm::rotate(modelMatrix, glm::radians(rotation.y), glm::vec3(0.0f, 1.0f, 0.0f));
-    modelMatrix = glm::rotate(modelMatrix, glm::radians(rotation.z), glm::vec3(0.0f, 0.0f, 1.0f));
-    modelMatrix = glm::scale(modelMatrix, scale);
+    modelMatrix = glm::translate(modelMatrix, props.position);
+    modelMatrix = glm::rotate(modelMatrix, glm::radians(props.rotation.x), glm::vec3(1.0f, 0.0f, 0.0f));
+    modelMatrix = glm::rotate(modelMatrix, glm::radians(props.rotation.y), glm::vec3(0.0f, 1.0f, 0.0f));
+    modelMatrix = glm::rotate(modelMatrix, glm::radians(props.rotation.z), glm::vec3(0.0f, 0.0f, 1.0f));
+    modelMatrix = glm::scale(modelMatrix, props.scale);
 
     s.setMat4("model", modelMatrix);
 
     // this will iterate with the meshes once model loading is added
-    textures[0].bind();
+    t->bind();
     s.setInt("tex0", 0);
 
     for(mesh& m : meshes)
@@ -66,24 +49,20 @@ void model::draw(shader& s)
     }
 }
 
-void model::regenerateModel(std::vector<vertex>& vertices, std::vector<unsigned int>& indices, std::string texturePath)
+void model::loadNew(std::string modelPath, std::string texturePath)
 {
-    meshes.clear();
-    meshes.shrink_to_fit();
+    if(modelPath != "")
+    {
+        meshes.clear();
+        meshes.shrink_to_fit();
 
-    // clear and update textures here
+        meshes = loadModel(modelPath);
+    }
 
-    meshes.push_back(mesh(vertices, indices));
-}
-
-void model::regenerateModel(std::string modelPath, std::string texturePath)
-{
-    meshes.clear();
-    meshes.shrink_to_fit();
-
-    // clear and update textures here
-
-    meshes = loadModel(modelPath);
+    if(texturePath != "")
+    {
+        t.emplace(texturePath, 0);
+    }
 }
 
 std::vector<mesh> model::loadModel(std::string path)

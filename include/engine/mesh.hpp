@@ -3,15 +3,24 @@
 #include "engine/buffers.hpp"
 #include "engine/shader.hpp"
 
+#include <optional>
+
 class mesh
 {
 public:
 
-    mesh(std::vector<vertex> vertices, std::vector<unsigned int> indices);
+    mesh(std::vector<vertex>& vertices, std::vector<unsigned int>& indices);
+
+    void init();
 
     void draw(shader& s);
 
+    ~mesh();
+
 private:
+
+    std::vector<vertex> vertices;
+    std::vector<unsigned int> indices;
 
     VAO vao;
     VBO vbo;
