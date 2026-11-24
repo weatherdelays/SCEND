@@ -17,7 +17,7 @@ int main()
     if(!glfwInit()) { return -1; }
 
     window wndw;
-    wndw.init(x, y, "terrain!");
+    wndw.init(x, y, "SCEND (v0.1)");
 
     shader defaultShader;
     defaultShader.init("assets/shaders/default.vert", "assets/shaders/default.frag");

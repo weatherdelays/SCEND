@@ -12,6 +12,8 @@
 #include "backends/imgui_impl_opengl3.h"
 #include "misc/cpp/imgui_stdlib.h"
 
+#include <filesystem>
+
 struct objects
 {
     std::vector<model>& models;

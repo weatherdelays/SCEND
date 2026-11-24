@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10.0)
-project(engine)
+project(scend)
 
 set(CMAKE_CXX_STANDARD 17)
 
@@ -9,7 +9,7 @@ include(cmake/deps.cmake)
 
 file(GLOB SRC "src/engine/*.cpp")
 
-add_executable(engine
+add_executable(scend
     src/main.cpp
     ${SRC}
 
@@ -17,14 +17,14 @@ add_executable(engine
     ${IMGUI}
 )
 
-target_include_directories(engine PRIVATE
+target_include_directories(scend PRIVATE
     include/
     external/glad/include/
     external/imgui/
     external/stb/
 )
 
-target_link_libraries(engine PRIVATE
+target_link_libraries(scend PRIVATE
     OpenGL::GL
     glfw
     glm::glm

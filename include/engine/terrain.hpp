@@ -31,9 +31,13 @@ public:
 
     void draw(shader& s);
 
+    void updateTexture(std::string path);
+
     universalProperties props;
 
     terrainParams currentParams;
+    
+    std::string selectedTexture;
 
 private:
 

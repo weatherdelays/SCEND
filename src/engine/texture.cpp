@@ -23,7 +23,7 @@ texture::texture(std::string path, int index)
 
     // load texture
     unsigned char* data = stbi_load(rootPath.c_str(), &width, &height, &channelCount, 0);
-    std::cout << "texture loaded at path: " << rootPath << "\n" << "WIDTH: " << width << " HEIGHT: " << height << " CHANNELS: " << channelCount << std::endl;
+    std::cout << "loading texture at path: " << rootPath << "\n" << "WIDTH: " << width << " HEIGHT: " << height << " CHANNELS: " << channelCount << std::endl;
 
     // find image format
     GLuint imageFormat;
@@ -54,7 +54,7 @@ texture::texture(std::string path, int index)
     }
     else
     {
-        std::cout << "failed to load texture at path " << rootPath << std::endl;
+        std::cout << "failed to load texture at path: " << rootPath << std::endl;
     }
     stbi_image_free(data);
 }

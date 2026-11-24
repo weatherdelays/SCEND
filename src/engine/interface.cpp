@@ -51,7 +51,7 @@ void interface::drawObjectsMenu(objects& objs, shader& s, input& inpt)
         {
             bool isSelected = (i == selectedObject);
 
-            std::string objID = objs.models[i].props.name + "##" + std::to_string(i);
+            std::string objID = "> " + objs.models[i].props.name + "##" + std::to_string(i);
             if(ImGui::Selectable(objID.c_str(), isSelected))
             {
                 selectTime = static_cast<float>(glfwGetTime());
@@ -65,7 +65,7 @@ void interface::drawObjectsMenu(objects& objs, shader& s, input& inpt)
         {
             bool isSelected = ((i + offset) == selectedObject);
 
-            std::string objID = objs.terrains[i].props.name + "##" + std::to_string(i + offset);
+            std::string objID = "> " + objs.terrains[i].props.name + "##" + std::to_string(i + offset);
             if(ImGui::Selectable(objID.c_str(), isSelected))
             {
                 selectTime = static_cast<float>(glfwGetTime());
@@ -148,7 +148,7 @@ void interface::drawAddMenu(objects& objs)
 
     ImGui::Text("BASIC:");
 
-    if(ImGui::Selectable("- CUBE"))
+    if(ImGui::Selectable("> CUBE"))
     {
         objs.models.push_back
         (
@@ -169,7 +169,7 @@ void interface::drawAddMenu(objects& objs)
 
     ImGui::Text("MISC:");
 
-    if(ImGui::Selectable("- TERRAIN"))
+    if(ImGui::Selectable("> TERRAIN"))
     {
         openAddMenu = false;
         openTerrainMenu = true;
@@ -187,7 +187,7 @@ void interface::drawTerrainMenu(objects& objs)
     ImGui::SetNextWindowPos(windowPos, ImGuiCond_Always);
     ImGui::SetNextWindowSize(windowSize, ImGuiCond_Always);
 
-    ImGui::Begin("NEW TERRAIN", false, windowFlags);
+    ImGui::Begin("ADD +", false, windowFlags);
 
     // register GUI elements
 
@@ -307,11 +307,82 @@ void interface::drawObjectTypeProperties(objects& objs, objectTypes type)
 {
     if(type == MODEL)
     {
+        ImGui::NewLine();
+        ImGui::Text("MODEL:");
 
+        if(ImGui::BeginListBox("##MODEL", ImVec2(-1.0f, 160.0f)))
+        {
+            for (const auto& entry : std::filesystem::recursive_directory_iterator("../../assets/models/"))
+            {
+                if (entry.is_regular_file())
+                {
+                    bool isSelected = entry.path().generic_string() == objs.models[selectedObject].selectedModel;
+
+                    std::string modelID = "> " + entry.path().filename().generic_string();
+                    if(ImGui::Selectable(modelID.c_str(), isSelected) && !isSelected)
+                    {
+                        objs.models[selectedObject].selectedModel = entry.path().generic_string();
+                        objs.models[selectedObject].loadNew(entry.path().generic_string().erase(0, 6), "N/A");
+                    }
+                }
+            }
+
+            ImGui::EndListBox();
+        }
+
+        ImGui::NewLine();
+        ImGui::Text("TEXTURE:");
+
+        if(ImGui::BeginListBox("##TEXTURE", ImVec2(-1.0f, 160.0f)))
+        {
+            for (const auto& entry : std::filesystem::recursive_directory_iterator("../../assets/textures/"))
+            {
+                if (entry.is_regular_file())
+                {
+                    bool isSelected = entry.path().generic_string() == objs.models[selectedObject].selectedTexture;
+
+                    std::string texID = "> " + entry.path().filename().generic_string();
+                    if(ImGui::Selectable(texID.c_str(), isSelected) && !isSelected)
+                    {
+                        objs.models[selectedObject].selectedTexture = entry.path().generic_string();
+                        objs.models[selectedObject].loadNew("N/A", entry.path().generic_string().erase(0, 6));
+                    }
+                }
+            }
+
+            ImGui::EndListBox();
+        }
     }
+
+
+
+
 
     if(type == TERRAIN)
     {
+        ImGui::NewLine();
+        ImGui::Text("TEXTURE:");
+
+        if(ImGui::BeginListBox("##TEXTURE", ImVec2(-1.0f, 160.0f)))
+        {
+            for (const auto& entry : std::filesystem::recursive_directory_iterator("../../assets/textures/"))
+            {
+                if (entry.is_regular_file())
+                {
+                    bool isSelected = entry.path().generic_string() == objs.terrains[selectedObject - objs.models.size()].selectedTexture;
+
+                    std::string texID = "> " + entry.path().filename().generic_string();
+                    if(ImGui::Selectable(texID.c_str(), isSelected) && !isSelected)
+                    {
+                        objs.terrains[selectedObject - objs.models.size()].selectedTexture = entry.path().generic_string();
+                        objs.terrains[selectedObject - objs.models.size()].updateTexture(entry.path().generic_string().erase(0, 6));
+                    }
+                }
+            }
+
+            ImGui::EndListBox();
+        }
+
         terrain& ter = objs.terrains[selectedObject - objs.models.size()];
 
         ImGui::NewLine();

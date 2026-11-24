@@ -14,8 +14,11 @@ void EBO::unbind() { glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0); }
 
 void EBO::cleanup()
 {
-    glDeleteBuffers(1, &ID);
-    ID = 0;
+    if(ID != 0)
+    {
+        glDeleteBuffers(1, &ID);
+        ID = 0;
+    }
 }
 
 //////////////////////////////////////////
@@ -33,9 +36,12 @@ void VBO::bind() { glBindBuffer(GL_ARRAY_BUFFER, ID); }
 void VBO::unbind() { glBindBuffer(GL_ARRAY_BUFFER, 0); }
 
 void VBO::cleanup()
-{
-    glDeleteBuffers(1, &ID);
-    ID = 0;
+{   
+    if(ID != 0)
+    {
+        glDeleteBuffers(1, &ID);
+        ID = 0;
+    }
 }
 
 //////////////////////////////////////////
@@ -67,6 +73,9 @@ void VAO::setAttrib(int index, int size, GLsizei stride, const void* offset)
 
 void VAO::cleanup()
 {
-    glDeleteVertexArrays(1, &ID);
-    ID = 0;
+    if(ID != 0)
+    {
+        glDeleteVertexArrays(1, &ID);
+        ID = 0;
+    }
 }

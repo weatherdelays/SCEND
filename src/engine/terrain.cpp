@@ -17,6 +17,8 @@ terrain::terrain
     props.scale = scale;
 
     currentParams = params;
+    
+    selectedTexture = "../../" + texturePath;
 
     t.emplace(texturePath, 0);
     generate(params);
@@ -103,3 +105,5 @@ void terrain::draw(shader &s)
 
     m->draw(s);
 }
+
+void terrain::updateTexture(std::string path) { t.emplace(path, 0); }

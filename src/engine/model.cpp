@@ -16,6 +16,9 @@ model::model
     props.rotation = rotation;
     props.scale = scale;
 
+    selectedModel = "../../" + modelPath;
+    selectedTexture = "../../" + texturePath;
+
     loadNew(modelPath, texturePath);
 }
 
@@ -51,15 +54,13 @@ void model::draw(shader& s)
 
 void model::loadNew(std::string modelPath, std::string texturePath)
 {
-    if(modelPath != "")
+    if(modelPath != "N/A")
     {
-        meshes.clear();
-        meshes.shrink_to_fit();
-
+        init = true;
         meshes = loadModel(modelPath);
     }
 
-    if(texturePath != "")
+    if(texturePath != "N/A")
     {
         t.emplace(texturePath, 0);
     }
@@ -70,6 +71,8 @@ std::vector<mesh> model::loadModel(std::string path)
     std::vector<mesh> ms;
 
     std::string rootPath = "../../" + path;
+
+    std::cout << "loading model at path: " << rootPath << std::endl;
 
     Assimp::Importer importer;
 

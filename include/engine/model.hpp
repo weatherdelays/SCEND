@@ -36,8 +36,6 @@ public:
         glm::vec3 scale
     );
 
-    universalProperties props;
-
     void draw(shader& s);
 
     void loadNew
@@ -45,6 +43,11 @@ public:
         std::string modelPath,
         std::string texturePath
     );
+
+    universalProperties props;
+
+    std::string selectedModel;
+    std::string selectedTexture;
 
 private:
 
