@@ -27,6 +27,8 @@ private:
 
     glm::vec2 lastMousePos;
 
+    // stores a bool for each valid key and mouse button
+    // for the key and mouse button press functions
     bool keyInitPress[GLFW_KEY_LAST + 1] = {};
     bool mouseButtonInitPress[GLFW_MOUSE_BUTTON_LAST + 1] = {};
 

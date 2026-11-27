@@ -5,14 +5,12 @@ void interface::init(window& wndw)
     screenSizeX = (float)wndw.width;
     screenSizeY = (float)wndw.height;
 
+    // ImGui boilerplate
     ImGui::CreateContext();
-
     ImGuiIO& io = ImGui::GetIO();
     io.FontGlobalScale = 1.5f;
     ImGui::GetStyle().ScaleAllSizes(1.5f);
-
     ImGui::StyleColorsDark();
-
     ImGui_ImplGlfw_InitForOpenGL(wndw.getWindow(), true);
     ImGui_ImplOpenGL3_Init("#version 460");
 }
@@ -41,7 +39,7 @@ void interface::drawObjectsMenu(objects& objs, shader& s, input& inpt)
 
     ImGui::Begin("OBJECTS", false, windowFlags);
 
-    // register GUI elements
+    // register UI elements
 
     if(ImGui::BeginListBox("##OBJECTS", ImVec2(-1.0f, 160.0f)))
     {
@@ -144,7 +142,7 @@ void interface::drawAddMenu(objects& objs)
 
     ImGui::Begin("ADD +", false, windowFlags);
 
-    // register GUI elements
+    // register UI elements
 
     ImGui::Text("BASIC:");
 
@@ -189,7 +187,7 @@ void interface::drawTerrainMenu(objects& objs)
 
     ImGui::Begin("ADD +", false, windowFlags);
 
-    // register GUI elements
+    // register UI elements
 
     ImGui::PushItemWidth(-1.0f);
 
@@ -239,7 +237,7 @@ void interface::drawPropertiesMenu(objects& objs)
 
     ImGui::Begin("PROPERTIES", false, windowFlags);
 
-    // register GUI elements
+    // register UI elements
 
     if(selectedObject != -1 || deselectBuffer)
     {   
@@ -305,19 +303,22 @@ void interface::drawPropertiesMenu(objects& objs)
 
 void interface::drawObjectTypeProperties(objects& objs, objectTypes type)
 {
+    // model properties
     if(type == MODEL)
     {
+        // register selectable model box
         ImGui::NewLine();
         ImGui::Text("MODEL:");
-
         if(ImGui::BeginListBox("##MODEL", ImVec2(-1.0f, 160.0f)))
         {
+            // goes through the models folder (and every subfolder) to find files
             for (const auto& entry : std::filesystem::recursive_directory_iterator("../../assets/models/"))
             {
                 if (entry.is_regular_file())
                 {
                     bool isSelected = entry.path().generic_string() == objs.models[selectedObject].selectedModel;
 
+                    // register a selectable for each file found
                     std::string modelID = "> " + entry.path().filename().generic_string();
                     if(ImGui::Selectable(modelID.c_str(), isSelected) && !isSelected)
                     {
@@ -330,17 +331,19 @@ void interface::drawObjectTypeProperties(objects& objs, objectTypes type)
             ImGui::EndListBox();
         }
 
+        // register selectable texture box
         ImGui::NewLine();
         ImGui::Text("TEXTURE:");
-
         if(ImGui::BeginListBox("##TEXTURE", ImVec2(-1.0f, 160.0f)))
         {
+            // goes through the textures folder (and every subfolder) to find files
             for (const auto& entry : std::filesystem::recursive_directory_iterator("../../assets/textures/"))
             {
                 if (entry.is_regular_file())
                 {
                     bool isSelected = entry.path().generic_string() == objs.models[selectedObject].selectedTexture;
 
+                    // register a selectable for each file found
                     std::string texID = "> " + entry.path().filename().generic_string();
                     if(ImGui::Selectable(texID.c_str(), isSelected) && !isSelected)
                     {
@@ -357,20 +360,22 @@ void interface::drawObjectTypeProperties(objects& objs, objectTypes type)
 
 
 
-
+    // terrain properties
     if(type == TERRAIN)
     {
+        // register selectable texture box
         ImGui::NewLine();
         ImGui::Text("TEXTURE:");
-
         if(ImGui::BeginListBox("##TEXTURE", ImVec2(-1.0f, 160.0f)))
         {
+            // goes through the textures folder (and every subfolder) to find files
             for (const auto& entry : std::filesystem::recursive_directory_iterator("../../assets/textures/"))
             {
                 if (entry.is_regular_file())
                 {
                     bool isSelected = entry.path().generic_string() == objs.terrains[selectedObject - objs.models.size()].selectedTexture;
 
+                    // register a selectable for each file found
                     std::string texID = "> " + entry.path().filename().generic_string();
                     if(ImGui::Selectable(texID.c_str(), isSelected) && !isSelected)
                     {
@@ -385,10 +390,9 @@ void interface::drawObjectTypeProperties(objects& objs, objectTypes type)
 
         terrain& ter = objs.terrains[selectedObject - objs.models.size()];
 
+        // register terrain regen properties
         ImGui::NewLine();
-
         ImGui::Text("TERRAIN PROPERTIES:");
-
         ImGui::InputInt("RES (X)", &initParams.resX, 0, 0);
         ImGui::InputInt("RES (Y)", &initParams.resY, 0, 0);
         ImGui::InputFloat("VERT DISTANCE", &initParams.vertDistance);

@@ -36,6 +36,7 @@ void shader::link() { glLinkProgram(program); }
 void shader::use() { glUseProgram(program); }
 
 // shader uniform functions
+
 void shader::setInt(const char* uniform, int value)
 {
     GLuint uniformLocation = glGetUniformLocation(program, uniform);

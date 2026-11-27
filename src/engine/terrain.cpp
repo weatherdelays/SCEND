@@ -10,6 +10,7 @@ terrain::terrain
     glm::vec3 scale
 )
 {
+    // set properties
     props.type = TERRAIN;
     props.name = name;
     props.position = position;
@@ -18,6 +19,7 @@ terrain::terrain
 
     currentParams = params;
     
+    // add "../../" so the root directory is the project directory
     selectedTexture = "../../" + texturePath;
 
     t.emplace(texturePath, 0);
@@ -84,12 +86,14 @@ void terrain::generate(terrainParams params)
 
 void terrain::draw(shader &s)
 {
+    // initialize mesh if not already
     if(init)
     {
         init = false;
         m->init();
     }
 
+    // create and transform model matrix
     glm::mat4 modelMatrix = glm::mat4(1.0f);
     modelMatrix = glm::translate(modelMatrix, props.position);
     modelMatrix = glm::rotate(modelMatrix, glm::radians(props.rotation.x), glm::vec3(1.0f, 0.0f, 0.0f));
@@ -99,7 +103,6 @@ void terrain::draw(shader &s)
 
     s.setMat4("model", modelMatrix);
 
-    // this will iterate with the meshes once model loading is added
     t->bind();
     s.setInt("tex0", 0);
 

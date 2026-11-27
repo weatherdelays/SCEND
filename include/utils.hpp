@@ -3,11 +3,13 @@
 #include "glad/glad.h"
 #include "GLFW/glfw3.h"
 
+// glm includes
 #include "glm/glm.hpp"
 #include "glm/gtc/type_ptr.hpp"
 #include "glm/gtc/matrix_transform.hpp"
 #include "glm/gtc/noise.hpp"
 
+// stdlib
 #include <iostream>
 #include <string>
 #include <vector>
@@ -15,7 +17,8 @@
 #include <fstream>
 #include <sstream>
 
-static std::string readFile(std::string &path)
+// return the contents of a file
+inline std::string readFile(std::string& path)
 {
     std::ifstream file(path);
 

@@ -22,6 +22,7 @@ private:
     std::vector<vertex> vertices;
     std::vector<unsigned int> indices;
 
+    // buffers
     VAO vao;
     VBO vbo;
     EBO ebo;

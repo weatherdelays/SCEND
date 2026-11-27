@@ -13,6 +13,7 @@ enum objectTypes
     TERRAIN = 1,
 };
 
+// properties that exist for every object
 struct universalProperties
 {
     objectTypes type;
@@ -38,14 +39,11 @@ public:
 
     void draw(shader& s);
 
-    void loadNew
-    (
-        std::string modelPath,
-        std::string texturePath
-    );
+    void loadNew(std::string modelPath, std::string texturePath);
 
     universalProperties props;
 
+    // used for model and texture selection in the properties menu
     std::string selectedModel;
     std::string selectedTexture;
 

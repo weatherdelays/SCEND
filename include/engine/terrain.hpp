@@ -4,6 +4,8 @@
 
 #include "utils.hpp"
 
+// general parameters for terrain generation
+// more will be added eventually, but for now these work
 struct terrainParams
 {
     int resX;
@@ -37,6 +39,7 @@ public:
 
     terrainParams currentParams;
     
+    // used for texture selection in the properties menu
     std::string selectedTexture;
 
 private:

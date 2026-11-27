@@ -10,12 +10,14 @@ model::model
     glm::vec3 scale
 )
 {
+    // set properties
     props.type = MODEL;
     props.name = name;
     props.position = position;
     props.rotation = rotation;
     props.scale = scale;
 
+    // add "../../" so the root directory is the project directory
     selectedModel = "../../" + modelPath;
     selectedTexture = "../../" + texturePath;
 
@@ -24,6 +26,7 @@ model::model
 
 void model::draw(shader& s)
 {
+    // initilize the meshes if they havent been already
     if(init)
     {
         init = false;
@@ -33,6 +36,7 @@ void model::draw(shader& s)
         }
     }
 
+    // create and transform model matrix
     glm::mat4 modelMatrix = glm::mat4(1.0f);
     modelMatrix = glm::translate(modelMatrix, props.position);
     modelMatrix = glm::rotate(modelMatrix, glm::radians(props.rotation.x), glm::vec3(1.0f, 0.0f, 0.0f));
@@ -42,7 +46,6 @@ void model::draw(shader& s)
 
     s.setMat4("model", modelMatrix);
 
-    // this will iterate with the meshes once model loading is added
     t->bind();
     s.setInt("tex0", 0);
 
@@ -54,6 +57,8 @@ void model::draw(shader& s)
 
 void model::loadNew(std::string modelPath, std::string texturePath)
 {
+    // type "N/A" to prevent loading unnecessary stuff
+
     if(modelPath != "N/A")
     {
         init = true;
@@ -68,6 +73,8 @@ void model::loadNew(std::string modelPath, std::string texturePath)
 
 std::vector<mesh> model::loadModel(std::string path)
 {
+    // yeah... I'll let this explain itself :P
+
     std::vector<mesh> ms;
 
     std::string rootPath = "../../" + path;
@@ -97,7 +104,7 @@ std::vector<mesh> model::loadModel(std::string path)
                 aimesh->mVertices[i].z
             };
 
-            // Color (use white if the model has no vertex colors)
+            // color (use white if the model has no vertex colors)
             vert.color = { 1.0f, 1.0f, 1.0f, 1.0f };
 
             if (aimesh->HasVertexColors(0))
@@ -106,7 +113,7 @@ std::vector<mesh> model::loadModel(std::string path)
                 vert.color = { c.r, c.g, c.b, c.a };
             }
 
-            // Texture coordinates (use zero if missing)
+            // texture coordinates (use zero if missing)
             vert.texCoords = { 0.0f, 0.0f };
 
             if (aimesh->HasTextureCoords(0))

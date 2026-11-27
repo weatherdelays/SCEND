@@ -59,6 +59,8 @@ glm::vec2 input::getMouseOffset()
 
 void input::resetMouseOffset()
 {
+    // mainly used to fix camera jumping issues
+    
     double xpos;
     double ypos;
 

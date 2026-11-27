@@ -8,6 +8,7 @@ mesh::mesh(std::vector<vertex>& vertices, std::vector<unsigned int>& indices)
 
 void mesh::init()
 {
+    // buffer init
     vao.init();
     vbo.init(vertices, vertices.size() * sizeof(vertex));
     ebo.init(indices, indices.size() * sizeof(unsigned int));
@@ -29,6 +30,7 @@ void mesh::draw(shader& s)
 
 mesh::~mesh()
 {
+    // buffer cleanup
     vao.cleanup();
     vbo.cleanup();
     ebo.cleanup();

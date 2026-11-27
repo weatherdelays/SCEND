@@ -23,9 +23,11 @@ private:
 
     float camSens = 0.1f;
 
+    // camera rotation
     float yaw   = -90.0f;
     float pitch =   0.0f;
 
+    // camera properties
     float fov = 90.0f;
     float aspect = 1.0f;
     float nearPlane = 0.01f;
@@ -39,9 +41,11 @@ private:
     glm::vec3 right;
     glm::vec3 up;
 
+    // camera matrices
     glm::mat4 projection;
     glm::mat4 view;
 
+    // used for delta calculation
     float currentFrame = 0.0f;
     float lastFrame = 0.0f;
 };

@@ -14,6 +14,7 @@
 
 #include <filesystem>
 
+// holds every type of object
 struct objects
 {
     std::vector<model>& models;
@@ -26,9 +27,13 @@ public:
 
     void init(window& wndw);
 
+    // run before drawing windows
     void newFrame();
+
+    // run after drawing windows
     void render();
 
+    // UI windows
     void drawObjectsMenu(objects& objs, shader& s, input& inpt);
     void drawAddMenu(objects& objs);
     void drawTerrainMenu(objects& objs);
@@ -36,14 +41,21 @@ public:
 
 private:
 
+    // universal window flags
     const ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove;
 
     float screenSizeX = 0;
     float screenSizeY = 0;
 
     int selectedObject = -1;
+
+    // used just to make the selection effect start
+    // from the beginning when selecting a new object
     float selectTime = 0.0f;
 
+    // terrain parameters
+    terrainParams inputParams;      // stores the input values from the terrain creation window
+    terrainParams initParams;       // used to store the input params when selecting a terrain object
     terrainParams defaultParams =
     {
         256,    // resX
@@ -53,12 +65,11 @@ private:
         0.5f    // noiseScale
     };
 
-    terrainParams inputParams;
-
-    terrainParams initParams; // used for 
-
+    // draws specific properties based on the type that an object is
+    // ex. terrain regeneration properties are for terrain objects only
     void drawObjectTypeProperties(objects& objs, objectTypes type);
 
+    // conditional window bools
     bool openAddMenu = false;
     bool openTerrainMenu = false;
 
